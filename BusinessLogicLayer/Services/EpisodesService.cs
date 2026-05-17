@@ -3,6 +3,7 @@ using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
+using Microsoft.CodeAnalysis.Elfie.Serialization;
 
 namespace BusinessLogicLayer.Services
 {
@@ -110,8 +111,7 @@ namespace BusinessLogicLayer.Services
         {
             if (isAuthenticated)
             {
-                var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                    .FirstOrDefault(fi => fi.ItemId == id && fi.UserId == userID);
+                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, id);
 
                 var episode = await _unitOfWork.Episodes.GetById(id);
 
@@ -170,8 +170,7 @@ namespace BusinessLogicLayer.Services
         {
             Episode episode = new Episode();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == episodeID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, episodeID);
 
             if (interaction == null)
             {
@@ -225,8 +224,7 @@ namespace BusinessLogicLayer.Services
         {
             Episode episode = new Episode();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == episodeID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, episodeID);
 
             if (interaction == null)
             {

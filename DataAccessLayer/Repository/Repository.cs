@@ -13,17 +13,17 @@ namespace DataAccessLayer.Repository
         {
             _context = context;
         }
-        
+
+        public async Task<IEnumerable<T>> GetAll()
+        {
+            return await _context.Set<T>().ToListAsync();
+        }
+
         public async Task<IEnumerable<T>> GetAll(int pageNumber, int pageSize)
         {
             return await _context.Set<T>().ToPagedListAsync(pageNumber, pageSize);
         }
-        
-        public async Task<IEnumerable<T>> GetAllWithoutPagination()
-        {
-            return await _context.Set<T>().ToListAsync();
-        }
-        
+         
         public async Task<T> GetById(int id)
         {
             return await _context.Set<T>().FindAsync(id);

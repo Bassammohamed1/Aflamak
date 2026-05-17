@@ -11,7 +11,7 @@ namespace BusinessLogicLayer.Services.Interfaces
         Task<Result> AddProducer(Producer producer);
         Task<Result> UpdateProducer(Producer producer);
         Result DeleteProducer(Producer producer);
-        IEnumerable<Producer> GetProducersForSearch(string key);
+        Task<IEnumerable<Producer>> GetProducersForSearch(string key);
         Task<PersonDetailsDTO<Producer>> ProducerDetails(int id);
     }
 }

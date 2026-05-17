@@ -27,7 +27,7 @@ namespace BusinessLogicLayer.Services
             if (language is null && itemType == ItemType.فيلم && key is not null)
                 return _unitOfWork.Films.GetFilms().AsQueryable()
                     .OrderByDescending(x => EF.Property<object>(x, key.ToString()))
-                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id) 
+                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id)
                     .Where(m => m.Type == 1);
 
             else if (language is not null && itemType is null)
@@ -311,8 +311,7 @@ namespace BusinessLogicLayer.Services
         {
             if (isAuthenticated)
             {
-                var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                    .FirstOrDefault(fi => fi.ItemId == filmID && fi.UserId == userID);
+                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
 
                 var film = await _unitOfWork.Films.GetFilmById(filmID);
 
@@ -375,8 +374,7 @@ namespace BusinessLogicLayer.Services
         {
             Film film = new Film();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == filmID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
 
             if (interaction == null)
             {
@@ -432,8 +430,7 @@ namespace BusinessLogicLayer.Services
         {
             Film film = new Film();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == filmID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
 
             if (interaction == null)
             {
@@ -497,10 +494,10 @@ namespace BusinessLogicLayer.Services
         {
             return new FilmDataForSelectListsDTO()
             {
-                Actors = await _unitOfWork.Actors.GetAllWithoutPagination(),
-                Producers = await _unitOfWork.Producers.GetAllWithoutPagination(),
-                Categories = await _unitOfWork.Categories.GetAllWithoutPagination(),
-                Countries = await _unitOfWork.Countries.GetAllWithoutPagination()
+                Actors = await _unitOfWork.Actors.GetAll(),
+                Producers = await _unitOfWork.Producers.GetAll(),
+                Categories = await _unitOfWork.Categories.GetAll(),
+                Countries = await _unitOfWork.Countries.GetAll()
             };
         }
     }

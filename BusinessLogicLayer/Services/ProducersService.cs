@@ -88,9 +88,9 @@ namespace BusinessLogicLayer.Services
                      };
         }
 
-        public IEnumerable<Producer> GetProducersForSearch(string key)
+        public async Task<IEnumerable<Producer>> GetProducersForSearch(string key)
         {
-            var results = _unitOfWork.Producers.GetAllWithoutPagination().Result
+            var results =(await _unitOfWork.Producers.GetAll())
                  .Where(a => a.Name.ToLower().Contains(key.ToLower()) || a.AnotherLangName.ToLower().Contains(key.ToLower()));
 
             return results.Any() ? results : Enumerable.Empty<Producer>();

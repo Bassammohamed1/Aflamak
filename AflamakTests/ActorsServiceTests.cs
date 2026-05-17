@@ -301,13 +301,13 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Actors.GetAllWithoutPagination())
+            A.CallTo(() => uow.Actors.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Actor>>(Enumerable.Empty<Actor>()));
 
             var sut = new ActorsService(uow, null, null);
 
             //act
-            var result = sut.GetActorsForSearch("Test");
+            var result =await sut.GetActorsForSearch("Test");
 
             //assert
             Assert.NotNull(result);
@@ -328,13 +328,13 @@ namespace AflamakTests
                 new Actor(){Id = 4,Name = "Test 4"}
             };
 
-            A.CallTo(() => uow.Actors.GetAllWithoutPagination())
+            A.CallTo(() => uow.Actors.GetAll())
                 .Returns(Task.FromResult(actors.AsEnumerable()));
 
             var sut = new ActorsService(uow, null, null);
 
             //act
-            var result = sut.GetActorsForSearch("Test");
+            var result =await sut.GetActorsForSearch("Test");
 
             //assert
             Assert.NotNull(result);
@@ -376,10 +376,10 @@ namespace AflamakTests
                     AnotherLangName = "Test"
                 });
 
-            A.CallTo(() => uow.ActorFilms.GetAllWithoutPagination())
+            A.CallTo(() => uow.ActorFilms.GetAll())
                 .Returns(Task.FromResult(new List<ActorFilms>().AsEnumerable()));
 
-            A.CallTo(() => uow.ActorTvShows.GetAllWithoutPagination())
+            A.CallTo(() => uow.ActorTvShows.GetAll())
                .Returns(Task.FromResult(new List<ActorTvShows>().AsEnumerable()));
 
             A.CallTo(() => filmService.GetFilteredFilmsWithKey(A<int>.Ignored, A<Keys>.Ignored))

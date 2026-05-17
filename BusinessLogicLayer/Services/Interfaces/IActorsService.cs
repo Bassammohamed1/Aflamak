@@ -10,7 +10,7 @@ namespace BusinessLogicLayer.Services.Interfaces
         Task<Result> AddActor(Actor actor);
         Task<Result> UpdateActor(Actor actor);
         Result DeleteActor(Actor actor);
-        IEnumerable<Actor> GetActorsForSearch(string key);
+        Task<IEnumerable<Actor>> GetActorsForSearch(string key);
         Task<PersonDetailsDTO<Actor>> GetActorDetails(int id);
     }
 }

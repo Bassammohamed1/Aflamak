@@ -93,9 +93,9 @@ namespace BusinessLogicLayer.Services
                      };
         }
 
-        public IEnumerable<Actor> GetActorsForSearch(string key)
+        public async Task<IEnumerable<Actor>> GetActorsForSearch(string key)
         {
-            var results = _unitOfWork.Actors.GetAllWithoutPagination().Result
+            var results = (await _unitOfWork.Actors.GetAll())
                 .Where(a => a.Name.ToLower().Contains(key.ToLower()) || a.AnotherLangName.ToLower().Contains(key.ToLower()));
 
             return results.Any() ? results : Enumerable.Empty<Actor>();
@@ -107,8 +107,7 @@ namespace BusinessLogicLayer.Services
 
             if (actor is not null)
             {
-                var ids1 = _unitOfWork.ActorFilms.GetAllWithoutPagination().Result
-                    .Where(a => a.ActorId == actor.Id)
+                var ids1 = _unitOfWork.Actors.GetActorActorFilmsAndActorTvShows(id).actorFilms
                     .Select(a => a.FilmId);
 
                 List<Film> actorFilms = new List<Film>();
@@ -118,8 +117,7 @@ namespace BusinessLogicLayer.Services
                     actorFilms.AddRange(_filmsService.GetFilteredFilmsWithKey(filmID, Keys.ID));
                 }
 
-                var ids2 = _unitOfWork.ActorTvShows.GetAllWithoutPagination().Result
-                    .Where(a => a.ActorId == actor.Id)
+                var ids2 = _unitOfWork.Actors.GetActorActorFilmsAndActorTvShows(id).actorTvShows
                     .Select(a => a.TvShowId);
 
                 List<TvShow> actorTvShows = new List<TvShow>();

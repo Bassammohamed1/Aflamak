@@ -962,7 +962,7 @@ namespace AflamakTests
                     Name = "Test"
                 }));
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
               .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.TvShows.GetTvShows())
@@ -1008,7 +1008,7 @@ namespace AflamakTests
                     Name = "Test"
                 }));
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.TvShows.GetTvShows())
@@ -1035,7 +1035,7 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.Interactions.Add(new Interaction()))
@@ -1076,7 +1076,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.TvShows.GetById(A<int>.Ignored))
@@ -1114,7 +1114,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.TvShows.GetById(A<int>.Ignored))
@@ -1144,7 +1144,7 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.Interactions.Add(new Interaction()))
@@ -1185,7 +1185,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.TvShows.GetById(A<int>.Ignored))
@@ -1223,7 +1223,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.TvShows.GetById(A<int>.Ignored))
@@ -1253,7 +1253,7 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.TvShows.GetAllWithoutPagination())
+            A.CallTo(() => uow.TvShows.GetAll())
                 .Returns(Task.FromResult<IEnumerable<TvShow>>(Enumerable.Empty<TvShow>()));
 
             var sut = new TvShowsService(uow);
@@ -1300,16 +1300,16 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Actors.GetAllWithoutPagination())
+            A.CallTo(() => uow.Actors.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Actor>>(Enumerable.Empty<Actor>()));
 
-            A.CallTo(() => uow.Producers.GetAllWithoutPagination())
+            A.CallTo(() => uow.Producers.GetAll())
               .Returns(Task.FromResult<IEnumerable<Producer>>(Enumerable.Empty<Producer>()));
 
-            A.CallTo(() => uow.Categories.GetAllWithoutPagination())
+            A.CallTo(() => uow.Categories.GetAll())
               .Returns(Task.FromResult<IEnumerable<Category>>(Enumerable.Empty<Category>()));
 
-            A.CallTo(() => uow.Countries.GetAllWithoutPagination())
+            A.CallTo(() => uow.Countries.GetAll())
               .Returns(Task.FromResult<IEnumerable<Country>>(Enumerable.Empty<Country>()));
 
             var sut = new TvShowsService(uow);
@@ -1331,16 +1331,16 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Actors.GetAllWithoutPagination())
+            A.CallTo(() => uow.Actors.GetAll())
                 .Returns(Task.FromResult(new List<Actor>().AsEnumerable()));
 
-            A.CallTo(() => uow.Producers.GetAllWithoutPagination())
+            A.CallTo(() => uow.Producers.GetAll())
               .Returns(Task.FromResult(new List<Producer>().AsEnumerable()));
 
-            A.CallTo(() => uow.Categories.GetAllWithoutPagination())
+            A.CallTo(() => uow.Categories.GetAll())
               .Returns(Task.FromResult(new List<Category>().AsEnumerable()));
 
-            A.CallTo(() => uow.Countries.GetAllWithoutPagination())
+            A.CallTo(() => uow.Countries.GetAll())
               .Returns(Task.FromResult(new List<Country>().AsEnumerable()));
 
             var sut = new TvShowsService(uow);

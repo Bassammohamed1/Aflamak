@@ -27,7 +27,7 @@ namespace BusinessLogicLayer.Services
             if (key is not null && language is null && itemType == ItemType.مسلسل && !isRamadan)
                 return _unitOfWork.TvShows.GetTvShows().AsQueryable()
                     .OrderByDescending(x => EF.Property<object>(x, key.ToString()))
-                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id) 
+                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id)
                     .Where(m => m.Type == 2 && !m.IsRamadan);
 
             else if (language is Languages.عربي && itemType == ItemType.مسلسل && !isRamadan)
@@ -333,8 +333,7 @@ namespace BusinessLogicLayer.Services
         {
             if (isAuthenticated)
             {
-                var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                    .FirstOrDefault(fi => fi.ItemId == tvShowID && fi.UserId == userID);
+                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
 
                 var tvShow = await _unitOfWork.TvShows.GetTvShowById(tvShowID);
 
@@ -402,8 +401,7 @@ namespace BusinessLogicLayer.Services
         {
             TvShow tvShow = new TvShow();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == tvShowID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
 
             if (interaction == null)
             {
@@ -458,25 +456,24 @@ namespace BusinessLogicLayer.Services
             return viewModel;
         }
 
-        public async Task<TvShowDetailsDTO> DisLikeTvShow(int TvShowID, string userID)
+        public async Task<TvShowDetailsDTO> DisLikeTvShow(int tvShowID, string userID)
         {
             TvShow tvShow = new TvShow();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-               .FirstOrDefault(fi => fi.ItemId == TvShowID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
 
             if (interaction == null)
             {
                 interaction = new Interaction
                 {
                     UserId = userID,
-                    ItemId = TvShowID,
+                    ItemId = tvShowID,
                     IsLiked = false,
                     IsDisLiked = true
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                tvShow = await _unitOfWork.TvShows.GetById(TvShowID);
+                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
                 tvShow.NoOfDisLikes += 1;
             }
             else if (interaction.IsLiked)
@@ -484,7 +481,7 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = false;
                 interaction.IsDisLiked = true;
 
-                tvShow = await _unitOfWork.TvShows.GetById(TvShowID);
+                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
                 tvShow.NoOfDisLikes += 1;
                 tvShow.NoOfLikes -= 1;
             }
@@ -492,7 +489,7 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsDisLiked = false;
 
-                tvShow = await _unitOfWork.TvShows.GetById(TvShowID);
+                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
                 tvShow.NoOfDisLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
@@ -500,7 +497,7 @@ namespace BusinessLogicLayer.Services
 
             await _unitOfWork.SaveChanges();
 
-            tvShow = await _unitOfWork.TvShows.GetById(TvShowID);
+            tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
 
             var tvshows = _unitOfWork.TvShows.GetTvShows().ToList();
             tvshows = tvshows.Where(t => t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language).Take(10).ToList();
@@ -530,10 +527,10 @@ namespace BusinessLogicLayer.Services
         {
             return new TvShowDataForSelectListsDTO()
             {
-                Actors = await _unitOfWork.Actors.GetAllWithoutPagination(),
-                Producers = await _unitOfWork.Producers.GetAllWithoutPagination(),
-                Categories = await _unitOfWork.Categories.GetAllWithoutPagination(),
-                Countries = await _unitOfWork.Countries.GetAllWithoutPagination()
+                Actors = await _unitOfWork.Actors.GetAll(),
+                Producers = await _unitOfWork.Producers.GetAll(),
+                Categories = await _unitOfWork.Categories.GetAll(),
+                Countries = await _unitOfWork.Countries.GetAll()
             };
         }
     }

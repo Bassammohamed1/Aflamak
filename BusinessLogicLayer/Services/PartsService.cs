@@ -3,7 +3,6 @@ using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
-using System.Security.Claims;
 
 namespace BusinessLogicLayer.Services
 {
@@ -100,8 +99,7 @@ namespace BusinessLogicLayer.Services
                 if (part == null)
                     return new PartDetailsDTO();
 
-                var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                    .FirstOrDefault(fi => fi.ItemId == partID && fi.UserId == userID);
+                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
 
                 var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(part.TvShowId).ToList();
 
@@ -162,8 +160,7 @@ namespace BusinessLogicLayer.Services
         {
             Part part = new Part();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == partID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
 
             if (interaction == null)
             {
@@ -219,8 +216,7 @@ namespace BusinessLogicLayer.Services
         {
             Part part = new Part();
 
-            var interaction = _unitOfWork.Interactions.GetAllWithoutPagination().Result
-                .FirstOrDefault(fi => fi.ItemId == partID && fi.UserId == userID);
+            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
 
             if (interaction == null)
             {

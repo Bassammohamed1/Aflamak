@@ -300,13 +300,13 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Producers.GetAllWithoutPagination())
+            A.CallTo(() => uow.Producers.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Producer>>(Enumerable.Empty<Producer>()));
 
             var sut = new ProducersService(uow);
 
             //act
-            var result = sut.GetProducersForSearch("Test");
+            var result =await sut.GetProducersForSearch("Test");
 
             //assert
             Assert.NotNull(result);
@@ -327,13 +327,13 @@ namespace AflamakTests
                 new Producer(){Id = 4,Name = "Test 4"}
             };
 
-            A.CallTo(() => uow.Producers.GetAllWithoutPagination())
+            A.CallTo(() => uow.Producers.GetAll())
                 .Returns(Task.FromResult(Producers.AsEnumerable()));
 
             var sut = new ProducersService(uow);
 
             //act
-            var result = sut.GetProducersForSearch("Test");
+            var result =await sut.GetProducersForSearch("Test");
 
             //assert
             Assert.NotNull(result);

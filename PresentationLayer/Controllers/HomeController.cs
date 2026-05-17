@@ -410,11 +410,11 @@ namespace PresentationLayer.Controllers
             return PartialView("_TopRated", viewModel);
         }
 
-        public IActionResult Filter(string searchString)
+        public async Task<IActionResult> Filter(string searchString)
         {
-            var producers = _producersService.GetProducersForSearch(searchString);
+            var producers =await _producersService.GetProducersForSearch(searchString);
 
-            var actors = _actorsService.GetActorsForSearch(searchString);
+            var actors =await _actorsService.GetActorsForSearch(searchString);
 
             var films = _filmsService.GetFilmsForSearch(searchString);
 

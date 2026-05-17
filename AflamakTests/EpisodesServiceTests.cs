@@ -521,7 +521,7 @@ namespace AflamakTests
                     Id = 1
                 }));
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
               .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.Episodes.GetFilteredEpisodesWithPartId(A<int>.Ignored))
@@ -565,7 +565,7 @@ namespace AflamakTests
                     Id = 1
                 }));
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.Episodes.GetFilteredEpisodesWithPartId(A<int>.Ignored))
@@ -591,7 +591,7 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.Interactions.Add(new Interaction()))
@@ -633,7 +633,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.Episodes.GetById(A<int>.Ignored))
@@ -672,7 +672,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.Episodes.GetById(A<int>.Ignored))
@@ -703,7 +703,7 @@ namespace AflamakTests
             //arrange
             var uow = A.Fake<IUnitOfWork>();
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult(new List<Interaction>().AsEnumerable()));
 
             A.CallTo(() => uow.Interactions.Add(new Interaction()))
@@ -745,7 +745,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.Episodes.GetById(A<int>.Ignored))
@@ -784,7 +784,7 @@ namespace AflamakTests
                 }
             };
 
-            A.CallTo(() => uow.Interactions.GetAllWithoutPagination())
+            A.CallTo(() => uow.Interactions.GetAll())
                 .Returns(Task.FromResult<IEnumerable<Interaction>>(interactions));
 
             A.CallTo(() => uow.Episodes.GetById(A<int>.Ignored))

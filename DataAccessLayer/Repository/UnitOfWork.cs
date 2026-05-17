@@ -11,7 +11,7 @@ namespace DataAccessLayer.Repository
         public UnitOfWork(AppDbContext context)
         {
             _context = context;
-            Actors = new Repository<Actor>(_context);
+            Actors = new ActorsRepository(_context);
             Producers = new Repository<Producer>(_context);
             ActorFilms = new Repository<ActorFilms>(_context);
             ActorTvShows = new Repository<ActorTvShows>(_context);
@@ -21,10 +21,10 @@ namespace DataAccessLayer.Repository
             Countries = new Repository<Country>(_context);
             Episodes = new EpisodesRepository(_context);
             Parts = new PartsRepository(_context);
-            Interactions = new Repository<Interaction>(_context);
+            Interactions = new InteractionsRepository(_context);
         }
 
-        public IRepository<Actor> Actors { get; private set; }
+        public IActorsRepository Actors { get; private set; }
 
         public IRepository<Producer> Producers { get; private set; }
 
@@ -44,7 +44,7 @@ namespace DataAccessLayer.Repository
 
         public IPartsRepository Parts { get; private set; }
 
-        public IRepository<Interaction> Interactions { get; private set; }
+        public IInteractionsRepository Interactions { get; private set; }
 
         public void Dispose()
         {
