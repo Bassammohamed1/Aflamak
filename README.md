@@ -28,6 +28,7 @@
 ---
 
 ## 🧪 Testing & Quality Assurance
+- **AAA** (Arrange–Act–Assert) pattern.
 - **xUnit** unit tests for core features.
 - **InMemory Database** for safe DB testing.
 - **FakeItEasy** for mocking dependencies.
