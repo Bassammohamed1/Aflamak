@@ -1,0 +1,63 @@
+name: Aflamak - CI/CD
+
+on:
+  push:
+    branches: main
+
+  pull_request:
+    branches: main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    name: Continuous Integration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore IntegraERP.sln
+
+      - name: Build solution
+        run: dotnet build IntegraERP.sln -c Release --no-restore
+
+      - name: Run tests
+        run: dotnet test IntegraERP.sln -c Release --no-build --verbosity normal
+
+  cd:
+    name: Continuous Delivery
+    needs: ci
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/bassammohamed1/integraerp-api:latest
+            ghcr.io/bassammohamed1/integraerp-api:${{ github.sha }}
