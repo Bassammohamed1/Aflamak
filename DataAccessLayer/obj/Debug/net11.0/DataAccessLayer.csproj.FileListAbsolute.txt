@@ -1,0 +1,13 @@
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.csproj.AssemblyReference.cache
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.GeneratedMSBuildEditorConfig.editorconfig
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.AssemblyInfoInputs.cache
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.AssemblyInfo.cs
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.csproj.CoreCompileInputs.cache
+E:\My Projects\Aflamak\DataAccessLayer\bin\Debug\net11.0\DataAccessLayer.deps.json
+E:\My Projects\Aflamak\DataAccessLayer\bin\Debug\net11.0\DataAccessLayer.dll
+E:\My Projects\Aflamak\DataAccessLayer\bin\Debug\net11.0\DataAccessLayer.pdb
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.dll
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\refint\DataAccessLayer.dll
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAccessLayer.pdb
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\ref\DataAccessLayer.dll
+E:\My Projects\Aflamak\DataAccessLayer\obj\Debug\net11.0\DataAcce.E67BD773.Up2Date

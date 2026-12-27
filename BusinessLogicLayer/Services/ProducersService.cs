@@ -1,4 +1,5 @@
-﻿using BusinessLogicLayer.Helpers;
+﻿using BusinessLogicLayer.DTOs;
+using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
@@ -16,12 +17,12 @@ namespace BusinessLogicLayer.Services
 
         public async Task<Producer> GetProducerByID(int id)
         {
-            return await _unitOfWork.Producers.GetById(id);
+            return await _unitOfWork.Producers.Get(id);
         }
 
-        public async Task<IEnumerable<Producer>> GetAllProducers(int pageNumber, int pageSize)
+        public IEnumerable<Producer> GetAllProducers(int pageNumber, int pageSize)
         {
-            return await _unitOfWork.Producers.GetAll(pageNumber, pageSize);
+            return _unitOfWork.Producers.GetAll(pageNumber, pageSize);
         }
 
         public async Task<Result> AddProducer(Producer producer)
@@ -32,22 +33,15 @@ namespace BusinessLogicLayer.Services
                 await producer.clientFile.CopyToAsync(stream);
                 producer.dbImage = stream.ToArray();
 
-                var result = await _unitOfWork.Producers.Add(producer);
-                await _unitOfWork.SaveChanges();
+                var addedProducer = await _unitOfWork.Producers.Add(producer);
 
-                return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while adding."
-                     };
+                var result = await _unitOfWork.Commit();
+
+                return addedProducer is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> UpdateProducer(Producer producer)
@@ -58,53 +52,45 @@ namespace BusinessLogicLayer.Services
                 await producer.clientFile.CopyToAsync(stream);
                 producer.dbImage = stream.ToArray();
 
-                var result = _unitOfWork.Producers.Update(producer);
-                await _unitOfWork.SaveChanges();
+                var updatedProducer = _unitOfWork.Producers.Update(producer);
 
-                return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while updating."
-                     };
+                var result = await _unitOfWork.Commit();
+
+                return updatedProducer is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
-        public Result DeleteProducer(Producer producer)
+        public async Task<Result> DeleteProducer(Producer producer)
         {
-            var result = _unitOfWork.Producers.Delete(producer);
+            var deletedProducer = _unitOfWork.Producers.Delete(producer);
 
-            return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while deleting."
-                     };
+            var result = await _unitOfWork.Commit();
+
+            return deletedProducer is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
         }
 
-        public async Task<IEnumerable<Producer>> GetProducersForSearch(string key)
+        public IQueryable<Producer> GetProducersForSearch(string key)
         {
-            var results =(await _unitOfWork.Producers.GetAll())
-                 .Where(a => a.Name.ToLower().Contains(key.ToLower()) || a.AnotherLangName.ToLower().Contains(key.ToLower()));
+            var result = _unitOfWork.Producers.GetAllByPredicate(a => a.Name.ToLower().Contains(key.ToLower())
+            || a.AnotherLangName.ToLower().Contains(key.ToLower()));
 
-            return results.Any() ? results : Enumerable.Empty<Producer>();
+            return result.Any() ? result : Enumerable.Empty<Producer>().AsQueryable();
         }
 
         public async Task<PersonDetailsDTO<Producer>> ProducerDetails(int id)
         {
-            var producer = await _unitOfWork.Producers.GetById(id);
+            var producer = await _unitOfWork.Producers.Get(id);
 
-            if (producer == null)
+            if (producer is null)
                 throw new NullReferenceException();
 
-            var films = _unitOfWork.Films.GetFilteredFilmsWithProducerID(producer.Id).ToList();
-            var tvShows = _unitOfWork.TvShows.GetFilteredTvShowsWithProducerID(producer.Id).ToList();
+            var films = _unitOfWork.Films.GetAllByPredicate(f => f.ProducerId == producer.Id).ToList();
+
+            var tvShows = _unitOfWork.TvShows.GetAllByPredicate(ts => ts.ProducerId == producer.Id).ToList();
 
             var works = films.Select(f => new ItemDTO { Type = "Film", Item = f }).
                 Concat(tvShows.Select(t => new ItemDTO { Type = "TvShow", Item = t })).ToList();

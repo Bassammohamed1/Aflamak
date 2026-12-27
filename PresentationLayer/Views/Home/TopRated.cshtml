@@ -72,16 +72,17 @@
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        function loadItems(page, append) {
-            var genre = $('#genre-select').val();
-            var country = $('#country-select').val();
-            var language = parseInt($('#language-select').val());
-            var type = $('#type-select').val();
-            var myBoolProp1 = @Model.FromHome.ToString().ToLower();
+        var jquery = Reflect.get(window, 'jQuery');
+
+        function loadItems(page = 1, append = false) {
+            var genre = jquery('#genre-select').val();
+            var country = jquery('#country-select').val();
+            var language = parseInt(jquery('#language-select').val());
+            var type = @Model.Type;
             var myBoolProp2 = @Model.Film.ToString().ToLower();
             var myBoolProp3 = @Model.TvShow.ToString().ToLower();
 
-            $.ajax({
+            jquery.ajax({
                 url: '@Url.Action("LoadMoreTopRated")',
                 type: 'GET',
                 data: {
@@ -90,18 +91,17 @@
                     country: country,
                     language: language,
                     type: type,
-                    fromHome: myBoolProp1,
                     isFilms: myBoolProp2,
                     isTvShows: myBoolProp3
                 },
-                success: function (response) {
+                success: function (response = '') {
                     if (append) {
-                        $('#items-list').append(response);
+                        jquery('#items-list').append(response);
                     } else {
-                        $('#items-list').html(response);
+                        jquery('#items-list').html(response);
                     }
 
-                    var button = $('#show-more');
+                    var button = jquery('#show-more');
                     button.attr('data-current-page', page);
 
                     var totalPages = parseInt(button.attr('data-total-pages'));
@@ -111,24 +111,24 @@
                         button.show();
                     }
 
-                    if ($('#items-list').children().length % 9 !== 0) {
+                    if (jquery('#items-list').children().length % 9 !== 0) {
                         button.hide();
                     }
                 },
-                error: function (jqXHR, textStatus, errorThrown) {
+                error: function (jqXHR = {}, textStatus = '', errorThrown = '') {
                     console.error("AJAX request failed:", textStatus, errorThrown);
                 }
             });
         }
 
-        $(document).ready(function () {
-            $('#show-more').on('click', function () {
-                var button = $(this);
+        jquery(function () {
+            jquery('#show-more').on('click', function () {
+                var button = jquery('#show-more');
                 var currentPage = parseInt(button.attr('data-current-page'));
                 loadItems(currentPage + 1, true);
             });
 
-            $('#genre-select, #country-select, #language-select, #type-select').on('change', function () {
+            jquery('#genre-select, #country-select, #language-select, #type-select').on('change', function () {
                 loadItems(1, false);
             });
         });

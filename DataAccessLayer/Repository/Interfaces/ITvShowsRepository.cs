@@ -1,18 +1,14 @@
 ﻿using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
+using System.Linq.Expressions;
 
 namespace DataAccessLayer.Repository.Interfaces
 {
     public interface ITvShowsRepository : IRepository<TvShow>
     {
-        Task<TvShow?> GetTvShowById(int id);
-        IEnumerable<TvShow> GetTvShows();
-        Task<IEnumerable<TvShow>> GetAllTvShows(int pageNumber, int pageSize);
-        Task<IEnumerable<TvShow>> GetAllTvShowsOrderedByKey(int pageNumber, int pageSize, Keys key);
-        IQueryable<TvShow> GetFilteredTvShowsWithID(int id);
-        IQueryable<TvShow> GetFilteredTvShowsWithProducerID(int id);
-        Task<TvShow?> AddTvShow(TvShow data, List<int> actorsIDs);
-        Task<TvShow?> UpdateTvShow(TvShow data, List<int> actorsIDs);
-        IEnumerable<TvShow> GetAllTvShowsForSelectList();
+        Task<TvShow> GetTvShowByPredicateWithAllDependencies(Expression<Func<TvShow, bool>> match);
+        IEnumerable<TvShow> GetTvShowsWithAllDependencies(int pageNumber, int pageSize, Expression<Func<TvShow, bool>>? match, Keys? orderKey, Keys? thenByOrderKey, bool? asc);
+        Task<TvShow?> AddTvShow(TvShow tvShow, List<int> actorsIDs);
+        Task<TvShow?> UpdateTvShow(TvShow tvShow, List<int> actorsIDs);
     }
 }

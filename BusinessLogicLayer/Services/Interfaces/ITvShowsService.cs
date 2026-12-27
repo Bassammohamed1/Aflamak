@@ -2,25 +2,23 @@
 using BusinessLogicLayer.Helpers;
 using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
+using System.Linq.Expressions;
 
 namespace BusinessLogicLayer.Services.Interfaces
 {
     public interface ITvShowsService
     {
         Task<TvShow> GetTvShowByID(int id);
-        IEnumerable<TvShow> GetTvShows(Keys? key, Languages? language, ItemType? itemType, bool isRamadan);
-        Task<IEnumerable<TvShow>> GetAllTvShows(int pageNumber, int pageSize);
-        IQueryable<TvShow> GetFilteredTvShowsWithKey(int id, Keys key);
-        Task<IEnumerable<TvShow>> GetAllTvShowsOrderedByKey(int pageNumber, int pageSize, Keys key);
-        IQueryable<TvShow> GetFilteredTvShows(string genre, string country, int? language, int? year, bool isArabic = false, bool isCartoon = false);
-        IQueryable<TvShow> GetRelatedTvShowsByKey(Keys key);
-        Task<Result> AddTvShow(TvShowDTO TvShow);
-        Task<Result> UpdateTvShow(TvShowDTO TvShow);
-        Result DeleteTvShow(TvShow TvShow);
-        Task<TvShowDetailsDTO> TvShowDetails(int TvShowID, bool isAuthenticated, string? userID);
-        Task<TvShowDetailsDTO> LikeTvShow(int TvShowID, string userID);
-        Task<TvShowDetailsDTO> DisLikeTvShow(int TvShowID, string userID);
-        IEnumerable<TvShow> GetTvShowsForSearch(string key);
+        IEnumerable<TvShow> GetTvShows(int pageNumber, int pageSize, Expression<Func<TvShow, bool>>? match, Keys? orderKey, bool? asc);
+        Task<IEnumerable<TvShow>> GetFilteredTvShows(int pageNumber, int pageSize, string genre, string country, int? language, int? year, bool isRamadan = false);
+        Task<Result> AddTvShow(TvShowDTO tvShow);
+        Task<Result> UpdateTvShow(TvShowDTO tvShow);
+        Task<Result> DeleteTvShow(TvShow tvShow);
+        Task<TvShowDetailsDTO> TvShowDetails(int tvShowID, string? userID);
+        Task<TvShowDetailsDTO> LikeTvShow(int tvShowID, string userID);
+        Task<TvShowDetailsDTO> DisLikeTvShow(int tvShowID, string userID);
+        IQueryable<TvShow> GetTvShowsForSearch(string key);
         Task<TvShowDataForSelectListsDTO> GetTvShowDataForSelectLists();
+        Task<IEnumerable<TvShow>> GetAllTvShowsForSelectList();
     }
 }

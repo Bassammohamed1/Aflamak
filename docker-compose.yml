@@ -1,0 +1,33 @@
+# Containers
+services:
+  webapp:
+    build: .
+    ports:
+      - "8080:8080"
+    networks:
+      - net1
+    depends_on:
+      - sqlserver
+    environment:
+      - ConnectionStrings:MyConnection=server=sqlserver;Database=Aflamak;User Id=sa;Password=@Abc123@;Trust Server Certificate=true;
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    networks:
+      - net1
+    hostname: sqlserver
+    ports:
+    - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=@Abc123@
+      
+# Networks
+networks:
+  net1:
+  
+# Volumes
+volumes:
+  sqldata:  

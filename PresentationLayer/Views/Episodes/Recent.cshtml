@@ -22,22 +22,24 @@
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
-        function loadEpisodes(page, append) {
+        var jquery = Reflect.get(window, 'jQuery');
 
-            $.ajax({
+        function loadEpisodes(page = 1, append = false) {
+
+            jquery.ajax({
                 url: '@Url.Action("LoadMoreEpisodes")',
                 type: 'GET',
                 data: {
                     page: page
                 },
-                success: function (response) {
+                success: function (response = '') {
                     if (append) {
-                        $('#episode-list').append(response);
+                        jquery('#episode-list').append(response);
                     } else {
-                        $('#episode-list').html(response);
+                        jquery('#episode-list').html(response);
                     }
 
-                    var button = $('#show-more');
+                    var button = jquery('#show-more');
                     button.attr('data-current-page', page);
 
                     var totalPages = parseInt(button.attr('data-total-pages'));
@@ -47,19 +49,19 @@
                         button.show();
                     }
 
-                    if ($('#episode-list').children().length % 9 !== 0) {
+                    if (jquery('#episode-list').children().length % 9 !== 0) {
                         button.hide();
                     }
                 },
-                error: function (jqXHR, textStatus, errorThrown) {
+                error: function (jqXHR = {}, textStatus = '', errorThrown = '') {
                     console.error("AJAX request failed:", textStatus, errorThrown);
                 }
             });
         }
 
-        $(document).ready(function () {
-            $('#show-more').on('click', function () {
-                var button = $(this);
+        jquery(function () {
+            jquery('#show-more').on('click', function () {
+                var button = jquery('#show-more');
                 var currentPage = parseInt(button.attr('data-current-page'));
                 loadEpisodes(currentPage + 1, true);
             });

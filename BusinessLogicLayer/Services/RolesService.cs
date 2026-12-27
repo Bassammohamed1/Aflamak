@@ -29,7 +29,7 @@ namespace BusinessLogicLayer.Services
             {
                 return new Result()
                 {
-                    Success = false,
+                    Succeeded = false,
                     Error = "هذا الدور موجود بالفعل."
                 };
             }
@@ -37,9 +37,9 @@ namespace BusinessLogicLayer.Services
             {
                 var result = await _roleManager.CreateAsync(new IdentityRole(roleName.Trim()));
 
-                return result.Succeeded ? new Result() { Success = true } : new Result()
+                return result.Succeeded ? new Result() { Succeeded = true } : new Result()
                 {
-                    Success = false,
+                    Succeeded = false,
                     Error = string.Join('-', result.Errors)
                 };
             }

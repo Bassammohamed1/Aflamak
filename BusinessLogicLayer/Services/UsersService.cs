@@ -2,6 +2,7 @@
 using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessLogicLayer.Services
 {
@@ -16,16 +17,16 @@ namespace BusinessLogicLayer.Services
             _roleManager = roleManager;
         }
 
-        public IEnumerable<UsersDTO> AllUsers()
+        public async Task<IEnumerable<UsersDTO>> AllUsers()
         {
-            return _userManager.Users.Select(u => new UsersDTO
+            return await _userManager.Users.Select(u => new UsersDTO
             {
                 Id = u.Id,
                 UserName = u.UserName,
                 Email = u.Email,
                 Roles = _userManager.GetRolesAsync(u).Result
 
-            }).ToList();
+            }).ToListAsync();
         }
 
         public async Task<UserRolesDTO> GetAllRolesWithUserSelectedRoles(string userID)
@@ -54,7 +55,7 @@ namespace BusinessLogicLayer.Services
             if (user is null)
                 return new Result()
                 {
-                    Success = false,
+                    Succeeded = false,
                     Error = "User is null."
                 };
 
@@ -69,7 +70,7 @@ namespace BusinessLogicLayer.Services
                     await _userManager.AddToRoleAsync(user, role.Name);
             }
 
-            return new Result() { Success = true };
+            return new Result() { Succeeded = true };
         }
     }
 }

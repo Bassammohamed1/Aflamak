@@ -2,6 +2,7 @@
 using DataAccessLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -15,12 +16,12 @@ namespace PresentationLayer.Controllers
             _categoriesService = categoriesService;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Category> result = await _categoriesService.GetAllCategories(pageNumber, pageSize);
+            IEnumerable<Category> result =  _categoriesService.GetAllCategories(pageNumber, pageSize).ToPagedList(); 
 
             return View(result);
         }
@@ -38,8 +39,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _categoriesService.AddCategory(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -47,17 +47,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _categoriesService.GetCategoryByID(Id);
+            var category = await _categoriesService.GetCategoryByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return category is not null ? View(category) : NotFound();
         }
 
         [HttpPost]
@@ -68,8 +65,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _categoriesService.UpdateCategory(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -77,17 +73,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _categoriesService.GetCategoryByID(Id);
+            var category = await _categoriesService.GetCategoryByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return category is not null ? View(category) : NotFound();
         }
 
         [HttpPost]
@@ -96,8 +89,7 @@ namespace PresentationLayer.Controllers
         {
             var result = await _categoriesService.DeleteCategory(data);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(data);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
         }
     }
 }

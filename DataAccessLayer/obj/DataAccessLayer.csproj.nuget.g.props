@@ -13,16 +13,686 @@
     <SourceRoot Include="C:\Users\bassa.BASSAM\.nuget\packages\" />
     <SourceRoot Include="C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages\" />
   </ItemGroup>
+  <ItemGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\AccessDenied.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\AccessDenied.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\AccessDenied.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ConfirmEmail.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ConfirmEmail.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ConfirmEmail.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ConfirmEmailChange.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ConfirmEmailChange.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ConfirmEmailChange.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ExternalLogin.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ExternalLogin.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ExternalLogin.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ForgotPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ForgotPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ForgotPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ForgotPasswordConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ForgotPasswordConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ForgotPasswordConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Lockout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Lockout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Lockout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Login.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Login.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Login.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\LoginWith2fa.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\LoginWith2fa.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\LoginWith2fa.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\LoginWithRecoveryCode.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\LoginWithRecoveryCode.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\LoginWithRecoveryCode.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Logout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Logout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Logout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ChangePassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ChangePassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\ChangePassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\DeletePersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\DeletePersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\DeletePersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Disable2fa.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Disable2fa.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\Disable2fa.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\DownloadPersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\DownloadPersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\DownloadPersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Email.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Email.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\Email.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\EnableAuthenticator.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\EnableAuthenticator.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\EnableAuthenticator.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ExternalLogins.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ExternalLogins.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\ExternalLogins.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\GenerateRecoveryCodes.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\GenerateRecoveryCodes.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\GenerateRecoveryCodes.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Index.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\Index.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\Index.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\PersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\PersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\PersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ResetAuthenticator.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ResetAuthenticator.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\ResetAuthenticator.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\SetPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\SetPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\SetPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ShowRecoveryCodes.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\ShowRecoveryCodes.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\ShowRecoveryCodes.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\TwoFactorAuthentication.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\TwoFactorAuthentication.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\TwoFactorAuthentication.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_Layout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_Layout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\_Layout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ManageNav.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ManageNav.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\_ManageNav.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_StatusMessage.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_StatusMessage.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\_StatusMessage.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ViewStart.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Manage\_ViewStart.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Manage\_ViewStart.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Register.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\Register.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\Register.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\RegisterConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\RegisterConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\RegisterConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResendEmailConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResendEmailConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ResendEmailConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResetPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResetPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ResetPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResetPasswordConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\ResetPasswordConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\ResetPasswordConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\_StatusMessage.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\_StatusMessage.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\_StatusMessage.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Account\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Account\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Error.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\Error.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\Error.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_Layout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_Layout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\_Layout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ValidationScriptsPartial.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ValidationScriptsPartial.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\_ValidationScriptsPartial.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ViewStart.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V4\_ViewStart.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V4\_ViewStart.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\AccessDenied.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\AccessDenied.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\AccessDenied.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ConfirmEmail.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ConfirmEmail.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ConfirmEmail.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ConfirmEmailChange.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ConfirmEmailChange.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ConfirmEmailChange.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ExternalLogin.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ExternalLogin.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ExternalLogin.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ForgotPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ForgotPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ForgotPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ForgotPasswordConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ForgotPasswordConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ForgotPasswordConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Lockout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Lockout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Lockout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Login.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Login.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Login.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\LoginWith2fa.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\LoginWith2fa.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\LoginWith2fa.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\LoginWithRecoveryCode.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\LoginWithRecoveryCode.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\LoginWithRecoveryCode.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Logout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Logout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Logout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ChangePassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ChangePassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\ChangePassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\DeletePersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\DeletePersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\DeletePersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Disable2fa.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Disable2fa.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\Disable2fa.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\DownloadPersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\DownloadPersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\DownloadPersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Email.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Email.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\Email.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\EnableAuthenticator.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\EnableAuthenticator.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\EnableAuthenticator.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ExternalLogins.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ExternalLogins.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\ExternalLogins.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\GenerateRecoveryCodes.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\GenerateRecoveryCodes.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\GenerateRecoveryCodes.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Index.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\Index.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\Index.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\PersonalData.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\PersonalData.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\PersonalData.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ResetAuthenticator.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ResetAuthenticator.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\ResetAuthenticator.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\SetPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\SetPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\SetPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ShowRecoveryCodes.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\ShowRecoveryCodes.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\ShowRecoveryCodes.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\TwoFactorAuthentication.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\TwoFactorAuthentication.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\TwoFactorAuthentication.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_Layout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_Layout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\_Layout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ManageNav.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ManageNav.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\_ManageNav.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_StatusMessage.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_StatusMessage.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\_StatusMessage.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ViewStart.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Manage\_ViewStart.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Manage\_ViewStart.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Register.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\Register.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\Register.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\RegisterConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\RegisterConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\RegisterConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResendEmailConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResendEmailConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ResendEmailConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResetPassword.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResetPassword.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ResetPassword.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResetPasswordConfirmation.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\ResetPasswordConfirmation.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\ResetPasswordConfirmation.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\_StatusMessage.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\_StatusMessage.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\_StatusMessage.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Account\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Account\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Error.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\Error.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\Error.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_Layout.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_Layout.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\_Layout.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ValidationScriptsPartial.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ValidationScriptsPartial.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\_ValidationScriptsPartial.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ViewImports.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ViewImports.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\_ViewImports.cshtml</Link>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ViewStart.cshtml" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\11.0.1\contentFiles\any\net11.0\Areas\Identity\Pages\V5\_ViewStart.cshtml')">
+      <NuGetPackageId>Microsoft.AspNetCore.Identity.UI</NuGetPackageId>
+      <NuGetPackageVersion>11.0.1</NuGetPackageVersion>
+      <NuGetItemType>Content</NuGetItemType>
+      <Pack>false</Pack>
+      <Private>False</Private>
+      <Link>Areas\Identity\Pages\V5\_ViewStart.cshtml</Link>
+    </Content>
+  </ItemGroup>
   <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
-    <Import Project="$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.3.4\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props" Condition="Exists('$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.3.4\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props')" />
-    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore\8.0.6\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore\8.0.6\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props')" />
-    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore.design\8.0.6\build\net8.0\Microsoft.EntityFrameworkCore.Design.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore.design\8.0.6\build\net8.0\Microsoft.EntityFrameworkCore.Design.props')" />
-    <Import Project="$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\8.0.4\build\Microsoft.AspNetCore.Identity.UI.props" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.identity.ui\8.0.4\build\Microsoft.AspNetCore.Identity.UI.props')" />
-    <Import Project="$(NuGetPackageRoot)microsoft.aspnetcore.components.quickgrid\8.0.6\buildTransitive\Microsoft.AspNetCore.Components.QuickGrid.props" Condition="Exists('$(NuGetPackageRoot)microsoft.aspnetcore.components.quickgrid\8.0.6\buildTransitive\Microsoft.AspNetCore.Components.QuickGrid.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props" Condition="Exists('$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore\11.0.1\buildTransitive\net11.0\Microsoft.EntityFrameworkCore.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore\11.0.1\buildTransitive\net11.0\Microsoft.EntityFrameworkCore.props')" />
   </ImportGroup>
   <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
-    <PkgMicrosoft_CodeAnalysis_Analyzers Condition=" '$(PkgMicrosoft_CodeAnalysis_Analyzers)' == '' ">C:\Users\bassa.BASSAM\.nuget\packages\microsoft.codeanalysis.analyzers\3.3.4</PkgMicrosoft_CodeAnalysis_Analyzers>
-    <PkgMicrosoft_CodeAnalysis_AnalyzerUtilities Condition=" '$(PkgMicrosoft_CodeAnalysis_AnalyzerUtilities)' == '' ">C:\Users\bassa.BASSAM\.nuget\packages\microsoft.codeanalysis.analyzerutilities\3.3.0</PkgMicrosoft_CodeAnalysis_AnalyzerUtilities>
-    <PkgMicrosoft_EntityFrameworkCore_Tools Condition=" '$(PkgMicrosoft_EntityFrameworkCore_Tools)' == '' ">C:\Users\bassa.BASSAM\.nuget\packages\microsoft.entityframeworkcore.tools\8.0.6</PkgMicrosoft_EntityFrameworkCore_Tools>
+    <PkgMicrosoft_CodeAnalysis_Analyzers Condition=" '$(PkgMicrosoft_CodeAnalysis_Analyzers)' == '' ">C:\Users\bassa.BASSAM\.nuget\packages\microsoft.codeanalysis.analyzers\3.11.0</PkgMicrosoft_CodeAnalysis_Analyzers>
+    <PkgMicrosoft_EntityFrameworkCore_Tools Condition=" '$(PkgMicrosoft_EntityFrameworkCore_Tools)' == '' ">C:\Users\bassa.BASSAM\.nuget\packages\microsoft.entityframeworkcore.tools\11.0.1</PkgMicrosoft_EntityFrameworkCore_Tools>
   </PropertyGroup>
 </Project>

@@ -83,7 +83,7 @@
         }
     }
 
-    function onSuccess(error) {  // 'this' is the form element
+    function onSucceeded(error) {  // 'this' is the form element
         var container = error.data("unobtrusiveContainer");
 
         if (container) {
@@ -150,7 +150,7 @@
                     messages: {},
                     rules: {},
                     success: function () {
-                        onSuccess.apply(form, arguments);
+                        onSucceeded.apply(form, arguments);
                         execInContext("success", arguments);
                     }
                 },

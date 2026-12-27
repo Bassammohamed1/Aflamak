@@ -3,7 +3,7 @@ using DataAccessLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PresentationLayer.ViewModels;
-using X.PagedList;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -17,12 +17,12 @@ namespace PresentationLayer.Controllers
             _actorsService = actorsService;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Actor> result = await _actorsService.GetAllActors(pageNumber, pageSize);
+            IEnumerable<Actor> result = _actorsService.GetAllActors(pageNumber, pageSize).ToPagedList();
 
             return View(result);
         }
@@ -40,26 +40,21 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _actorsService.AddActor(actor);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(actor);
+                return result.Succeeded ? RedirectToAction(nameof(Index))
+                    : View(actor);
             }
-            else
-            {
-                return View(actor);
-            }
-        }
-
-        public async Task<IActionResult> Update(int Id)
-        {
-            if (Id == null || Id == 0)
-                return NotFound();
-
-            var actor = await _actorsService.GetActorByID(Id);
-
-            if (actor == null)
-                return NotFound();
 
             return View(actor);
+        }
+
+        public async Task<IActionResult> Update(int id)
+        {
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
+
+            var actor = await _actorsService.GetActorByID(id);
+
+            return actor is not null ? View(actor) : NotFound();
         }
 
         [HttpPost]
@@ -70,43 +65,38 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _actorsService.UpdateActor(actor);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(actor);
+                return result.Succeeded ? RedirectToAction(nameof(Index))
+                    : View(actor);
             }
-            else
-            {
-                return View(actor);
-            }
-        }
-
-        public async Task<IActionResult> Delete(int Id)
-        {
-            if (Id == null || Id == 0)
-                return NotFound();
-
-            var actor = await _actorsService.GetActorByID(Id);
-
-            if (actor == null)
-                return NotFound();
 
             return View(actor);
         }
 
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
+
+            var actor = await _actorsService.GetActorByID(id);
+
+            return actor is not null ? View(actor) : NotFound();
+        }
+
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public IActionResult Delete(Actor actor)
+        public async Task<IActionResult> Delete(Actor actor)
         {
-            var result = _actorsService.DeleteActor(actor);
+            var result = await _actorsService.DeleteActor(actor);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(actor);
+            return result.Succeeded ? RedirectToAction(nameof(Index))
+                : View(actor);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
             var result = await _actorsService.GetActorDetails(id);
 

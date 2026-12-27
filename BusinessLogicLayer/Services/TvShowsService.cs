@@ -5,6 +5,7 @@ using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BusinessLogicLayer.Services
 {
@@ -19,208 +20,46 @@ namespace BusinessLogicLayer.Services
 
         public async Task<TvShow> GetTvShowByID(int id)
         {
-            return await _unitOfWork.TvShows.GetTvShowById(id);
+            return await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == id);
         }
 
-        public IEnumerable<TvShow> GetTvShows(Keys? key, Languages? language, ItemType? itemType, bool isRamadan)
+        public IEnumerable<TvShow> GetTvShows(int pageNumber, int pageSize, Expression<Func<TvShow, bool>>? match, Keys? orderKey, bool? asc)
         {
-            if (key is not null && language is null && itemType == ItemType.مسلسل && !isRamadan)
-                return _unitOfWork.TvShows.GetTvShows().AsQueryable()
-                    .OrderByDescending(x => EF.Property<object>(x, key.ToString()))
-                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id)
-                    .Where(m => m.Type == 2 && !m.IsRamadan);
-
-            else if (language is Languages.عربي && itemType == ItemType.مسلسل && !isRamadan)
-                return _unitOfWork.TvShows.GetTvShows()
-                    .Where(m => m.Type == 2 && m.Language == 1 && !m.IsRamadan);
-
-            else if (key is null && language is Languages.عربي && itemType == ItemType.مسلسل && isRamadan)
-            {
-                var data = new List<TvShow>();
-
-                var tvshows1 = _unitOfWork.TvShows.GetTvShows()
-                    .Where(m => m.Type == 2 && m.IsRamadan && m.Year == DateTime.Today.Year && m.Month < 8)
-                    .OrderBy(x => x.Year);
-
-                data.AddRange(tvshows1);
-
-                var tvshows2 = _unitOfWork.TvShows.GetTvShows()
-                    .Where(m => m.Type == 2 && m.IsRamadan && (m.Year == DateTime.Today.Year || m.Year == DateTime.Today.Year - 1) && m.Month >= 8)
-                    .OrderBy(x => x.Year);
-
-                data.AddRange(tvshows2);
-
-                if (data.Any())
-                {
-                    data = data.OrderByDescending(x => x.Year).ToList();
-
-                    int year = data.First().Year;
-
-                    data = data.Where(t => t.Year == year).ToList();
-
-                    return data.AsQueryable();
-                }
-                else
-                {
-                    return Enumerable.Empty<TvShow>().AsQueryable();
-                }
-            }
-
-            else
-                return _unitOfWork.TvShows.GetTvShows();
+            return _unitOfWork.TvShows.GetTvShowsWithAllDependencies(pageNumber, pageSize, match, orderKey, orderKey == Keys.Year ? Keys.Month : Keys.Id, asc);
         }
 
-        public async Task<IEnumerable<TvShow>> GetAllTvShows(int pageNumber, int pageSize)
+        public async Task<IEnumerable<TvShow>> GetFilteredTvShows(int pageNumber, int pageSize, string genre, string country, int? language, int? year, bool isRamadan = false)
         {
-            return await _unitOfWork.TvShows.GetAllTvShows(pageNumber, pageSize);
-        }
+            var query = await _unitOfWork.TvShows.GetAll();
 
-        public IQueryable<TvShow> GetFilteredTvShowsWithKey(int id, Keys key)
-        {
-            if (key == Keys.ID)
-                return _unitOfWork.TvShows.GetFilteredTvShowsWithID(id);
-
-            else if (key == Keys.Producer)
-                return _unitOfWork.TvShows.GetFilteredTvShowsWithProducerID(id);
-
-            else
-                return Enumerable.Empty<TvShow>().AsQueryable();
-        }
-
-        public async Task<IEnumerable<TvShow>> GetAllTvShowsOrderedByKey(int pageNumber, int pageSize, Keys key)
-        {
-            return await _unitOfWork.TvShows.GetAllTvShowsOrderedByKey(pageNumber, pageSize, key);
-        }
-
-        public IQueryable<TvShow> GetFilteredTvShows(string genre, string country, int? language, int? year, bool isArabic = false, bool isRamadan = false)
-        {
-            if (isArabic && !isRamadan)
+            if (isRamadan)
             {
-                var query = GetTvShows(null, Languages.عربي, ItemType.مسلسل, false).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var TvShows = query;
-
-                return TvShows;
-            }
-            else if (isRamadan)
-            {
-                var query = GetTvShows(null, Languages.عربي, ItemType.مسلسل, true).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var TvShows = query;
-
-                return TvShows;
-            }
-            else
-            {
-                var query = GetTvShows(null, null, ItemType.مسلسل, false).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var TvShows = query;
-
-                return TvShows;
-            }
-        }
-
-        public IQueryable<TvShow> GetRelatedTvShowsByKey(Keys key)
-        {
-            List<TvShow> data = new List<TvShow>();
-
-            if (key == Keys.Year)
-            {
-                var result1 = _unitOfWork.TvShows.GetTvShows()
-                    .OrderBy(f => f.Name).Where(f => f.Month < 8 && f.Year == DateTime.Now.Year).ToList();
-
-                if (result1 is not null)
-                    data.AddRange(result1);
-
-                var result2 = _unitOfWork.TvShows.GetTvShows()
-                    .OrderBy(f => f.Name).Where(f => f.Month >= 8 && (f.Year == DateTime.Now.Year || f.Year == DateTime.Now.Year - 1)).ToList();
-
-                if (result2 is not null)
-                    data.AddRange(result2);
-
-                if (data.Any())
-                    return data.AsQueryable();
-            }
-            else if (key == Keys.NoOfLikes)
-            {
-                var result = _unitOfWork.TvShows.GetTvShows()
-                    .OrderBy(f => f.Name).Where(f => f.NoOfLikes > 5000).ToList();
-
-                if (result.Any())
-                {
-                    data.AddRange(result);
-
-                    return data.AsQueryable();
-                }
+                query = query.Where(f => f.IsRamadan);
             }
 
-            return Enumerable.Empty<TvShow>().AsQueryable();
+            if (!string.IsNullOrEmpty(genre))
+            {
+                int genreId = int.Parse(genre);
+                query = query.Where(f => f.CategoryId == genreId);
+            }
+
+            if (!string.IsNullOrEmpty(country))
+            {
+                int countryId = int.Parse(country);
+                query = query.Where(f => f.CountryId == countryId);
+            }
+
+            if (language.HasValue && language.Value > 0)
+            {
+                query = query.Where(f => f.Language == language);
+            }
+
+            if (year.HasValue)
+            {
+                query = query.Where(f => f.Year == year);
+            }
+
+            return query.Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
         public async Task<Result> AddTvShow(TvShowDTO data)
@@ -230,6 +69,7 @@ namespace BusinessLogicLayer.Services
                 var stream = new MemoryStream();
                 await data.clientFile.CopyToAsync(stream);
                 data.dbImage = stream.ToArray();
+
 
                 int languageId = (int)data.Language;
                 int typeId = (int)data.Type;
@@ -250,24 +90,18 @@ namespace BusinessLogicLayer.Services
                     Language = languageId,
                     CountryId = data.CountryId,
                     CategoryId = data.CategoryId,
-                    ProducerId = data.ProducerId,
+                    ProducerId = data.ProducerId
                 };
 
-                var result = await _unitOfWork.TvShows.AddTvShow(tvShow, data.ActorsId);
+                var addedTvShow = await _unitOfWork.TvShows.AddTvShow(tvShow, data.ActorsId);
 
-                return result is not null ? new Result() { Success = true } :
-                    new Result()
-                    {
-                        Success = false,
-                        Error = "An error ouccered while adding."
-                    };
+                var result = await _unitOfWork.Commit();
+
+                return addedTvShow is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> UpdateTvShow(TvShowDTO data)
@@ -300,108 +134,59 @@ namespace BusinessLogicLayer.Services
                     ProducerId = data.ProducerId,
                 };
 
-                var result = await _unitOfWork.TvShows.UpdateTvShow(tvShow, data.ActorsId);
+                var updatedTvShow = await _unitOfWork.TvShows.UpdateTvShow(tvShow, data.ActorsId);
 
-                return result is not null ? new Result() { Success = true } :
-                    new Result()
-                    {
-                        Success = false,
-                        Error = "An error ouccered while updating."
-                    };
+                var result = await _unitOfWork.Commit();
+
+                return updatedTvShow is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
             }
 
-            return new Result()
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
+        }
+
+        public async Task<Result> DeleteTvShow(TvShow tvShow)
+        {
+            var deletedTvShow = _unitOfWork.TvShows.Delete(tvShow);
+
+            var result = await _unitOfWork.Commit();
+
+            return deletedTvShow is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
+        }
+
+        public async Task<TvShowDetailsDTO> TvShowDetails(int tvShowID, string? userID)
+        {
+            var tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
+
+            if (tvShow is null)
+                throw new NullReferenceException();
+
+            var tvShows = _unitOfWork.TvShows.GetTvShowsWithAllDependencies(1, 10, t => (t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type)
+            || (t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language),
+            null, null, null).ToList();
+
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(tvShow.Id).ToList();
+
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(i => i.UserId == (userID ?? string.Empty) && i.ItemId == tvShowID);
+
+            var viewModel = new TvShowDetailsDTO()
             {
-                Success = false,
-                Error = "clientFile is missing."
+                TvShow = tvShow,
+                TvShowParts = parts,
+                RelatedTvShows = tvShows,
+                HasUserLiked = interaction is not null ? interaction.IsLiked : false,
+                HasUserDisliked = interaction is not null ? interaction.IsDisLiked : false,
             };
-        }
 
-        public Result DeleteTvShow(TvShow TvShow)
-        {
-            var result = _unitOfWork.TvShows.Delete(TvShow);
-
-            return result is not null ? new Result() { Success = true } :
-                new Result()
-                {
-                    Success = false,
-                    Error = "An error ouccered while deleting."
-                };
-        }
-
-        public async Task<TvShowDetailsDTO> TvShowDetails(int tvShowID, bool isAuthenticated, string? userID)
-        {
-            if (isAuthenticated)
-            {
-                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
-
-                var tvShow = await _unitOfWork.TvShows.GetTvShowById(tvShowID);
-
-                if (tvShow == null)
-                    throw new NullReferenceException();
-
-                var tvShows = _unitOfWork.TvShows.GetTvShows().ToList();
-                tvShows = tvShows.Where(t => t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language).Take(10).ToList();
-
-                var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(tvShow.Id).ToList();
-
-                if (interaction is not null)
-                {
-                    var viewModel = new TvShowDetailsDTO()
-                    {
-                        TvShow = tvShow,
-                        RelatedTvShows = tvShows,
-                        TvShowParts = parts,
-                        HasUserLiked = interaction.IsLiked,
-                        HasUserDisliked = interaction.IsDisLiked
-                    };
-
-                    return viewModel;
-                }
-                else
-                {
-                    var viewModel = new TvShowDetailsDTO()
-                    {
-                        TvShow = tvShow,
-                        RelatedTvShows = tvShows,
-                        TvShowParts = parts,
-                        HasUserLiked = false,
-                        HasUserDisliked = false
-                    };
-
-                    return viewModel;
-                }
-            }
-            else
-            {
-                var tvShow = await _unitOfWork.TvShows.GetTvShowById(tvShowID);
-
-                if (tvShow == null)
-                    throw new NullReferenceException();
-
-                var tvshows = _unitOfWork.TvShows.GetTvShows().ToList();
-                tvshows = tvshows.Where(t => t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language).Take(10).ToList();
-
-                var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(tvShow.Id).ToList();
-
-                var viewModel = new TvShowDetailsDTO()
-                {
-                    TvShow = tvShow,
-                    RelatedTvShows = tvshows,
-                    TvShowParts = parts,
-                    HasUserLiked = false,
-                    HasUserDisliked = false
-                };
-
-                return viewModel;
-            }
+            return viewModel;
         }
 
         public async Task<TvShowDetailsDTO> LikeTvShow(int tvShowID, string userID)
         {
             TvShow tvShow = new TvShow();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == tvShowID);
 
             if (interaction == null)
             {
@@ -412,9 +197,10 @@ namespace BusinessLogicLayer.Services
                     IsLiked = true,
                     IsDisLiked = false
                 };
+
                 await _unitOfWork.Interactions.Add(interaction);
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
                 tvShow.NoOfLikes += 1;
             }
             else if (interaction.IsDisLiked)
@@ -422,7 +208,8 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = true;
                 interaction.IsDisLiked = false;
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
+
                 tvShow.NoOfLikes += 1;
                 tvShow.NoOfDisLikes -= 1;
             }
@@ -430,24 +217,26 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsLiked = false;
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
+
                 tvShow.NoOfLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
-            await _unitOfWork.SaveChanges();
 
-            tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+            await _unitOfWork.Commit();
 
-            var tvshows = _unitOfWork.TvShows.GetTvShows().ToList();
-            tvshows = tvshows.Where(t => t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language).Take(10).ToList();
+            var tvShows = _unitOfWork.TvShows.GetTvShowsWithAllDependencies(1, 10, t => t.Producer.Id == tvShow.ProducerId
+            && (t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId)
+            && (t.Type == tvShow.Type && t.Language == tvShow.Language),
+            null, null, null).ToList();
 
-            var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(tvShow.Id).ToList();
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(tvShow.Id).ToList();
 
             var viewModel = new TvShowDetailsDTO()
             {
                 TvShow = tvShow,
-                RelatedTvShows = tvshows,
+                RelatedTvShows = tvShows,
                 TvShowParts = parts,
                 HasUserLiked = interaction.IsLiked,
                 HasUserDisliked = interaction.IsDisLiked
@@ -460,7 +249,7 @@ namespace BusinessLogicLayer.Services
         {
             TvShow tvShow = new TvShow();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, tvShowID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(i => i.UserId == userID && i.ItemId == tvShowID);
 
             if (interaction == null)
             {
@@ -473,7 +262,7 @@ namespace BusinessLogicLayer.Services
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
                 tvShow.NoOfDisLikes += 1;
             }
             else if (interaction.IsLiked)
@@ -481,7 +270,8 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = false;
                 interaction.IsDisLiked = true;
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
+
                 tvShow.NoOfDisLikes += 1;
                 tvShow.NoOfLikes -= 1;
             }
@@ -489,25 +279,26 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsDisLiked = false;
 
-                tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+                tvShow = await _unitOfWork.TvShows.GetTvShowByPredicateWithAllDependencies(f => f.Id == tvShowID);
+
                 tvShow.NoOfDisLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
 
-            await _unitOfWork.SaveChanges();
+            var result = await _unitOfWork.Commit();
 
-            tvShow = await _unitOfWork.TvShows.GetById(tvShowID);
+            var tvShows = _unitOfWork.TvShows.GetTvShowsWithAllDependencies(1, 10, t => t.Producer.Id == tvShow.ProducerId
+            && (t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId)
+            && (t.Type == tvShow.Type && t.Language == tvShow.Language)
+            , null, null, null).ToList();
 
-            var tvshows = _unitOfWork.TvShows.GetTvShows().ToList();
-            tvshows = tvshows.Where(t => t.Producer.Id == tvShow.ProducerId && t.Type == tvShow.Type || t.CategoryId == tvShow.CategoryId && t.Type == tvShow.Type && t.Language == tvShow.Language).Take(10).ToList();
-
-            var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(tvShow.Id).ToList();
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(tvShow.Id).ToList();
 
             var viewModel = new TvShowDetailsDTO()
             {
                 TvShow = tvShow,
-                RelatedTvShows = tvshows,
+                RelatedTvShows = tvShows,
                 TvShowParts = parts,
                 HasUserLiked = interaction.IsLiked,
                 HasUserDisliked = interaction.IsDisLiked
@@ -516,11 +307,11 @@ namespace BusinessLogicLayer.Services
             return viewModel;
         }
 
-        public IEnumerable<TvShow> GetTvShowsForSearch(string key)
+        public IQueryable<TvShow> GetTvShowsForSearch(string key)
         {
-            var result = _unitOfWork.TvShows.GetTvShows().Where(a => a.Name.ToLower().Contains(key.ToLower()));
+            var result = _unitOfWork.TvShows.GetAllByPredicate(a => a.Name.ToLower().Contains(key.ToLower()));
 
-            return result.Any() ? result : Enumerable.Empty<TvShow>();
+            return result.Any() ? result : Enumerable.Empty<TvShow>().AsQueryable();
         }
 
         public async Task<TvShowDataForSelectListsDTO> GetTvShowDataForSelectLists()
@@ -532,6 +323,11 @@ namespace BusinessLogicLayer.Services
                 Categories = await _unitOfWork.Categories.GetAll(),
                 Countries = await _unitOfWork.Countries.GetAll()
             };
+        }
+
+        public async Task<IEnumerable<TvShow>> GetAllTvShowsForSelectList()
+        {
+            return (await _unitOfWork.TvShows.GetAll()).OrderBy(p => p.Name);
         }
     }
 }

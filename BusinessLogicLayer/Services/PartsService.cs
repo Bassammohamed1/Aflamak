@@ -17,12 +17,12 @@ namespace BusinessLogicLayer.Services
 
         public async Task<Part> GetPartByID(int id)
         {
-            return await _unitOfWork.Parts.GetById(id);
+            return await _unitOfWork.Parts.Get(id);
         }
 
-        public async Task<IEnumerable<Part>> GetAllParts(int pageNumber, int pageSize)
+        public IEnumerable<Part> GetAllParts(int pageNumber, int pageSize)
         {
-            return await _unitOfWork.Parts.GetAllParts(pageNumber, pageSize);
+            return _unitOfWork.Parts.GetAllPartsWithAllDependencies(pageNumber, pageSize);
         }
 
         public async Task<Result> AddPart(Part part)
@@ -33,22 +33,15 @@ namespace BusinessLogicLayer.Services
                 await part.clientFile.CopyToAsync(stream);
                 part.dbImage = stream.ToArray();
 
-                var result = await _unitOfWork.Parts.Add(part);
-                await _unitOfWork.SaveChanges();
+                var addedPart = await _unitOfWork.Parts.Add(part);
 
-                return result is not null ? new Result() { Success = true } :
-                new Result()
-                {
-                    Success = false,
-                    Error = "An error ouccered while adding."
-                };
+                var result = await _unitOfWork.Commit();
+
+                return addedPart is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> UpdatePart(Part part)
@@ -59,108 +52,57 @@ namespace BusinessLogicLayer.Services
                 await part.clientFile.CopyToAsync(stream);
                 part.dbImage = stream.ToArray();
 
-                var result = _unitOfWork.Parts.Update(part);
-                await _unitOfWork.SaveChanges();
+                var updatedPart = _unitOfWork.Parts.Update(part);
 
-                return result is not null ? new Result() { Success = true } :
-                new Result()
-                {
-                    Success = false,
-                    Error = "An error ouccered while updating."
-                };
+                var result = await _unitOfWork.Commit();
+
+                return updatedPart is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> DeletePart(Part part)
         {
-            var result = _unitOfWork.Parts.Delete(part);
-            await _unitOfWork.SaveChanges();
+            var deletedPert = _unitOfWork.Parts.Delete(part);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while deleting."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return deletedPert is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
         }
 
-        public async Task<PartDetailsDTO> PartDetails(int partID, bool isAuthenticated, string? userID)
+        public async Task<PartDetailsDTO> PartDetails(int partID, string? userID)
         {
-            if (isAuthenticated)
+            var part = await _unitOfWork.Parts.Get(partID);
+
+            if (part is null)
+                return new PartDetailsDTO();
+
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == (userID ?? string.Empty) && ui.ItemId == partID);
+
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(part.TvShowId).ToList();
+
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(part.Id).ToList();
+
+            var data = new PartDetailsDTO()
             {
-                var part = await _unitOfWork.Parts.GetById(partID);
+                Part = part,
+                Parts = parts,
+                Episodes = episodes,
+                HasUserLiked = interaction is null ? false : interaction.IsLiked,
+                HasUserDisliked = interaction is null ? false : interaction.IsDisLiked
+            };
 
-                if (part == null)
-                    return new PartDetailsDTO();
-
-                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
-
-                var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(part.TvShowId).ToList();
-
-                var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(part.Id).ToList();
-
-                if (interaction is not null)
-                {
-                    var data = new PartDetailsDTO()
-                    {
-                        Part = part,
-                        Parts = parts,
-                        Episodes = episodes,
-                        HasUserLiked = interaction.IsLiked,
-                        HasUserDisliked = interaction.IsDisLiked
-                    };
-
-                    return data;
-                }
-                else
-                {
-                    var data = new PartDetailsDTO()
-                    {
-                        Part = part,
-                        Parts = parts,
-                        Episodes = episodes,
-                        HasUserLiked = false,
-                        HasUserDisliked = false
-                    };
-
-                    return data;
-                }
-            }
-            else
-            {
-                var part = await _unitOfWork.Parts.GetById(partID);
-
-                if (part == null)
-                    return new PartDetailsDTO();
-
-                var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(part.TvShowId).ToList();
-
-                var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(part.Id).ToList();
-
-                var data = new PartDetailsDTO()
-                {
-                    Part = part,
-                    Parts = parts,
-                    Episodes = episodes,
-                    HasUserLiked = false,
-                    HasUserDisliked = false
-                };
-
-                return data;
-            }
+            return data;
         }
 
         public async Task<PartDetailsDTO> LikePart(int partID, string userID)
         {
             Part part = new Part();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == partID);
 
             if (interaction == null)
             {
@@ -173,7 +115,7 @@ namespace BusinessLogicLayer.Services
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfLikes += 1;
             }
             else if (interaction.IsDisLiked)
@@ -181,7 +123,7 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = true;
                 interaction.IsDisLiked = false;
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfLikes += 1;
                 part.NoOfDisLikes -= 1;
             }
@@ -189,16 +131,17 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsLiked = false;
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
-            await _unitOfWork.SaveChanges();
 
-            var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(part.TvShowId).ToList();
+            var result = await _unitOfWork.Commit();
 
-            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(part.Id).ToList();
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(part.TvShowId).ToList();
+
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(part.Id).ToList();
 
             var data = new PartDetailsDTO()
             {
@@ -216,7 +159,7 @@ namespace BusinessLogicLayer.Services
         {
             Part part = new Part();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, partID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == partID);
 
             if (interaction == null)
             {
@@ -229,7 +172,7 @@ namespace BusinessLogicLayer.Services
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfDisLikes += 1;
             }
             else if (interaction.IsLiked)
@@ -237,7 +180,7 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = false;
                 interaction.IsDisLiked = true;
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfDisLikes += 1;
                 part.NoOfLikes -= 1;
             }
@@ -245,17 +188,17 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsDisLiked = false;
 
-                part = await _unitOfWork.Parts.GetById(partID);
+                part = await _unitOfWork.Parts.GetPartWithAllDependencies(partID);
                 part.NoOfDisLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
 
-            await _unitOfWork.SaveChanges();
+            var result = await _unitOfWork.Commit();
 
-            var parts = _unitOfWork.Parts.GetFilteredPartsWithTvShowId(part.TvShowId).ToList();
+            var parts = _unitOfWork.Parts.GetFilteredPartsByTvShowIdWithAllDependencies(part.TvShowId).ToList();
 
-            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(part.Id).ToList();
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(part.Id).ToList();
 
             var data = new PartDetailsDTO()
             {
@@ -269,9 +212,9 @@ namespace BusinessLogicLayer.Services
             return data;
         }
 
-        public IEnumerable<TvShow> GetAllTvShowsForSelectList()
+        public async Task<IEnumerable<Part>> GetAllPartsForSelectList()
         {
-            return _unitOfWork.TvShows.GetAllTvShowsForSelectList();
+            return (await _unitOfWork.Parts.GetAll()).OrderBy(p => p.Name);
         }
     }
 }

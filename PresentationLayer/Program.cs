@@ -6,6 +6,7 @@ using DataAccessLayer.Repository.Interfaces;
 using BusinessLogicLayer.Seeds;
 using BusinessLogicLayer.Services.Interfaces;
 using BusinessLogicLayer.Services;
+using PresentationLayer.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,7 +32,12 @@ builder.Services.AddScoped<ITvShowsService, TvShowsService>();
 builder.Services.AddScoped<IUsersService, UsersService>();
 builder.Services.AddScoped<IRolesService, RolesService>();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

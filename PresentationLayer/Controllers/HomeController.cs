@@ -1,5 +1,6 @@
 ﻿using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Enums;
+using DataAccessLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -29,9 +30,9 @@ namespace PresentationLayer.Controllers
             _producersService = producersService;
         }
 
-        public async Task CreateCategoriesSelectList()
+        private void CreateCategoriesSelectList()
         {
-            var categories = await _categoriesService.GetAllCategories(1, int.MaxValue);
+            var categories = _categoriesService.GetAllCategories(1, int.MaxValue);
 
             var data = categories.OrderBy(x => x.Name).ToList();
             SelectList List = new SelectList(data, "Id", "Name");
@@ -39,9 +40,9 @@ namespace PresentationLayer.Controllers
             ViewBag.MyBag3 = List;
         }
 
-        public async Task CreateCountriesSelectList()
+        private void CreateCountriesSelectList()
         {
-            var countries = await _countriesService.GetAllCountries(1, int.MaxValue);
+            var countries = _countriesService.GetAllCountries(1, int.MaxValue);
 
             var data = countries.OrderBy(x => x.Name).ToList();
             SelectList List = new SelectList(data, "Id", "Name");
@@ -49,23 +50,40 @@ namespace PresentationLayer.Controllers
             ViewBag.MyBag4 = List;
         }
 
-        public IActionResult Index()
+        private void CreateLanguagesAndDatesSelecLists()
         {
-            var MostWatchedFilms = _filmsService.GetFilms(Keys.NoOfLikes, null, ItemType.فيلم).Take(10);
-            var MostWatchedTvShows = _tvShowsService.GetTvShows(Keys.NoOfLikes, null, ItemType.مسلسل, false).Take(10);
-            var RecentEpisodes = _episodesService.GetRecentEpisodes(1).Episodes.Take(30);
-            var RecentFilms = _filmsService.GetFilms(Keys.Year, null, ItemType.فيلم).Take(10);
-            var RecentTvShows = _tvShowsService.GetTvShows(Keys.Year, null, ItemType.مسلسل, false).Take(10);
-            var ArabicFilms = _filmsService.GetFilms(Keys.NoOfLikes, Languages.عربي, null).Take(10);
-            var ArabicTvShows = _tvShowsService.GetTvShows(null, Languages.عربي, ItemType.مسلسل, false).Take(10);
-            var CartoonFilms = _filmsService.GetFilms(Keys.NoOfLikes, null, ItemType.كرتون).Take(10);
-            var RamadanTvShows = _tvShowsService.GetTvShows(null, Languages.عربي, ItemType.مسلسل, true).Take(10);
+            var enumValues1 = Enum.GetValues(typeof(Languages)).Cast<Languages>()
+                .Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
+
+            SelectList enumSelectList1 = new SelectList(enumValues1, "Id", "Name");
+
+            ViewBag.MyBag5 = enumSelectList1;
+
+            var enumValues2 = Enum.GetValues(typeof(ItemType)).Cast<ItemType>()
+            .Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
+
+            SelectList enumSelectList2 = new SelectList(enumValues2, "Id", "Name");
+
+            ViewBag.MyBag6 = enumSelectList2;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var MostWatchedFilms = _filmsService.GetFilms(1, 10, null, Keys.NoOfLikes, false);
+            var MostWatchedTvShows = _tvShowsService.GetTvShows(1, 10, null, Keys.NoOfLikes, false);
+            var RecentEpisodes = await _episodesService.GetRecentEpisodes(1, 30);
+            var RecentFilms = _filmsService.GetFilms(1, 10, null, Keys.Year, false);
+            var RecentTvShows = _tvShowsService.GetTvShows(1, 10, null, Keys.Year, false);
+            var ArabicFilms = await _filmsService.GetFilteredFilms(1, 10, null, null, 1, 1, null);
+            var ArabicTvShows = await _tvShowsService.GetFilteredTvShows(1, 10, null, null, 1, null, false);
+            var CartoonFilms = await _filmsService.GetFilteredFilms(1, 10, null, null, null, 3, null);
+            var RamadanTvShows = await _tvShowsService.GetFilteredTvShows(1, 10, null, null, null, null, true);
 
             var data = new HomePageVM()
             {
                 MostWatchedFilms = MostWatchedFilms,
                 MostWatchedTvShows = MostWatchedTvShows,
-                RecentEpisodes = RecentEpisodes,
+                RecentEpisodes = RecentEpisodes.Episodes,
                 RecentFilms = RecentFilms,
                 RecentTvShows = RecentTvShows,
                 ArabicFilms = ArabicFilms,
@@ -79,69 +97,35 @@ namespace PresentationLayer.Controllers
         public async Task<IActionResult> Recent(int page = 1, bool isFilms = false, bool isTvShows = false)
         {
             int pageSize = 9;
-            bool flag = false;
+            bool flag = isFilms || isTvShows;
 
-            List<ItemViewModel> combinedItems = new List<ItemViewModel>();
-
-            if (isFilms && !isTvShows)
-            {
-                combinedItems = _filmsService.GetRelatedFilmsByKey(Keys.Year)
-                               .Select(f => new ItemViewModel { Type = "Film", Item = f })
-                               .ToList();
-                flag = true;
-            }
-            else if (isTvShows && !isFilms)
-            {
-                combinedItems = _tvShowsService.GetRelatedTvShowsByKey(Keys.Year)
-                           .Select(f => new ItemViewModel { Type = "TvShow", Item = f })
-                           .ToList();
-                flag = true;
-            }
-            else
-            {
-                combinedItems = _filmsService.GetRelatedFilmsByKey(Keys.Year)
-                          .Select(f => new ItemViewModel { Type = "Film", Item = f })
-                          .Concat(_tvShowsService.GetRelatedTvShowsByKey(Keys.Year)
-                          .Select(t => new ItemViewModel { Type = "TvShow", Item = t }))
-                          .ToList();
-            }
+            var combinedItems = isFilms && !isTvShows ? _filmsService.GetFilms(page, pageSize, null, Keys.Year, false).Select(f => new ItemViewModel { Type = "Film", Item = f }).ToList()
+                  : isTvShows && !isFilms ? _tvShowsService.GetTvShows(page, pageSize, null, Keys.Year, false).Select(f => new ItemViewModel { Type = "TvShow", Item = f }).ToList()
+                  : _filmsService.GetFilms(page, pageSize, null, Keys.Year, false).Select(f => new ItemViewModel { Type = "Film", Item = f })
+                  .Concat(_tvShowsService.GetTvShows(page, pageSize, null, Keys.Year, false).Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
 
             int totalItems = combinedItems.Count;
             int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
 
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
             var viewModel = new WorksVM()
             {
-                Items = pagedItems,
+                Items = combinedItems,
                 CurrentPage = page,
                 TotalPages = totalPages,
                 FromHome = flag,
+                Type = isFilms ? 1 : 2,
                 Film = isFilms,
                 TvShow = isTvShows
             };
 
-            var enumValues1 = Enum.GetValues(typeof(Languages))
-                   .Cast<Languages>()
-                   .Select(e => new { Id = (int)e, Name = e.ToString() })
-                   .ToList();
-            SelectList enumSelectList1 = new SelectList(enumValues1, "Id", "Name");
-            ViewBag.MyBag5 = enumSelectList1;
-
-            var enumValues2 = Enum.GetValues(typeof(ItemType))
-            .Cast<ItemType>()
-            .Select(e => new { Id = (int)e, Name = e.ToString() })
-            .ToList();
-            SelectList enumSelectList2 = new SelectList(enumValues2, "Id", "Name");
-            ViewBag.MyBag6 = enumSelectList2;
-
-            await CreateCountriesSelectList();
-            await CreateCategoriesSelectList();
+            CreateCountriesSelectList();
+            CreateCategoriesSelectList();
+            CreateLanguagesAndDatesSelecLists();
 
             return View(viewModel);
         }
 
-        public IActionResult LoadMoreRecent(int page, string genre, string country, int? language, int? type, bool fromHome = false, bool isFilms = false, bool isTvShows = false)
+        public async Task<IActionResult> LoadMoreRecent(int page, string? genre, string? country, int? language, int? type, bool isFilms = false, bool isTvShows = false)
         {
             int pageSize = 9;
             bool flag = false;
@@ -149,92 +133,28 @@ namespace PresentationLayer.Controllers
 
             if (isTvShows && !isFilms)
             {
-                var tvshows = _tvShowsService.GetRelatedTvShowsByKey(Keys.Year).AsQueryable();
+                var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, genre, country, language, null, false);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    tvshows = tvshows.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    tvshows = tvshows.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    tvshows = tvshows.Where(f => f.Language == language);
-                }
-
-                combinedItems = tvshows.Select(f => new ItemViewModel { Type = "TvShow", Item = f }).ToList();
-                flag = true;
+                combinedItems = filteredTvShows.Select(f => new ItemViewModel { Type = "TvShow", Item = f }).ToList();
             }
             else if (isFilms && !isTvShows)
             {
-                var films = _filmsService.GetRelatedFilmsByKey(Keys.Year).AsQueryable();
+                var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, genre, country, language, type, null);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    films = films.Where(t => t.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    films = films.Where(t => t.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    films = films.Where(t => t.Language == language);
-                }
-
-                combinedItems = films.Select(t => new ItemViewModel { Type = "Film", Item = t }).ToList();
-                flag = true;
+                combinedItems = filteredFilms.Select(t => new ItemViewModel { Type = "Film", Item = t }).ToList();
             }
             else
             {
-                var films = _filmsService.GetRelatedFilmsByKey(Keys.Year).AsQueryable();
-                var tvShows = _tvShowsService.GetRelatedTvShowsByKey(Keys.Year).AsQueryable();
+                var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, genre, country, language, null, false);
+                var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, genre, country, language, type, null);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    films = films.Where(f => f.CategoryId == genreId);
-                    tvShows = tvShows.Where(t => t.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    films = films.Where(f => f.CountryId == countryId);
-                    tvShows = tvShows.Where(t => t.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    films = films.Where(f => f.Language == language);
-                    tvShows = tvShows.Where(t => t.Language == language);
-                }
-
-                if (type.HasValue && type.Value > 0)
-                {
-                    films = films.Where(f => f.Type == type);
-                    tvShows = tvShows.Where(t => t.Type == type);
-                }
-
-                combinedItems = films.Select(f => new ItemViewModel { Type = "Film", Item = f })
-                    .Concat(tvShows.Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
+                combinedItems = filteredFilms.Select(f => new ItemViewModel { Type = "Film", Item = f })
+                    .Concat(filteredTvShows.Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
             }
-
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
             var viewModel = new WorksVM()
             {
-                Items = pagedItems,
+                Items = combinedItems,
                 FromHome = flag,
                 Film = isFilms,
                 TvShow = isTvShows
@@ -246,69 +166,35 @@ namespace PresentationLayer.Controllers
         public async Task<IActionResult> TopRated(int page = 1, bool isFilms = false, bool isTvShows = false)
         {
             int pageSize = 9;
-            bool flag = false;
-            List<ItemViewModel> combinedItems = new List<ItemViewModel>();
-            if (isFilms && !isTvShows)
-            {
-                combinedItems = _filmsService.GetRelatedFilmsByKey(Keys.NoOfLikes)
-                               .Select(f => new ItemViewModel { Type = "Film", Item = f })
-                               .ToList();
-                flag = true;
-            }
-            else if (isTvShows && !isFilms)
-            {
-                combinedItems = _tvShowsService.GetRelatedTvShowsByKey(Keys.NoOfLikes)
-                           .Select(f => new ItemViewModel { Type = "TvShow", Item = f })
-                           .ToList();
-                flag = true;
-            }
-            else
-            {
-                combinedItems = _filmsService.GetRelatedFilmsByKey(Keys.NoOfLikes)
-                          .Select(f => new ItemViewModel { Type = "Film", Item = f })
-                          .Concat(_tvShowsService.GetRelatedTvShowsByKey(Keys.NoOfLikes)
-                          .Select(t => new ItemViewModel { Type = "TvShow", Item = t }))
-                          .ToList();
-            }
+            bool flag = isFilms || isTvShows;
+
+            var combinedItems = isFilms && !isTvShows ? _filmsService.GetFilms(page, pageSize, null, Keys.NoOfLikes, false).Select(f => new ItemViewModel { Type = "Film", Item = f }).ToList()
+                : isTvShows && !isFilms ? _tvShowsService.GetTvShows(page, pageSize, null, Keys.NoOfLikes, false).Select(f => new ItemViewModel { Type = "TvShow", Item = f }).ToList()
+                : _filmsService.GetFilms(page, pageSize, null, Keys.NoOfLikes, false).Select(f => new ItemViewModel { Type = "Film", Item = f })
+                          .Concat(_tvShowsService.GetTvShows(page, pageSize, null, Keys.NoOfLikes, false).Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
 
             int totalItems = combinedItems.Count;
             int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
 
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
             var viewModel = new WorksVM()
             {
-                Items = pagedItems,
+                Items = combinedItems,
                 CurrentPage = page,
                 TotalPages = totalPages,
                 FromHome = flag,
+                Type = isFilms ? 1 : 2,
                 Film = isFilms,
                 TvShow = isTvShows
             };
 
-            var enumValues1 = Enum.GetValues(typeof(Languages))
-                   .Cast<Languages>()
-                   .Select(e => new { Id = (int)e, Name = e.ToString() })
-                   .ToList();
-            SelectList enumSelectList1 = new SelectList(enumValues1, "Id", "Name");
-
-            ViewBag.MyBag5 = enumSelectList1;
-
-            var enumValues2 = Enum.GetValues(typeof(ItemType))
-                .Cast<ItemType>()
-                .Select(e => new { Id = (int)e, Name = e.ToString() })
-                .ToList();
-            SelectList enumSelectList2 = new SelectList(enumValues2, "Id", "Name");
-
-            ViewBag.MyBag6 = enumSelectList2;
-
-            await CreateCountriesSelectList();
-            await CreateCategoriesSelectList();
+            CreateCountriesSelectList();
+            CreateCategoriesSelectList();
+            CreateLanguagesAndDatesSelecLists();
 
             return View(viewModel);
         }
 
-        public IActionResult LoadMoreTopRated(int page, string genre, string country, int? language, int? type, bool fromHome = false, bool isFilms = false, bool isTvShows = false)
+        public async Task<IActionResult> LoadMoreTopRated(int page, string genre, string country, int? language, int? type, bool isFilms = false, bool isTvShows = false)
         {
             int pageSize = 9;
             bool flag = false;
@@ -316,92 +202,28 @@ namespace PresentationLayer.Controllers
 
             if (isTvShows && !isFilms)
             {
-                var tvshows = _tvShowsService.GetRelatedTvShowsByKey(Keys.NoOfLikes).AsQueryable();
+                var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, genre, country, language, null, false);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    tvshows = tvshows.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    tvshows = tvshows.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    tvshows = tvshows.Where(f => f.Language == language);
-                }
-
-                combinedItems = tvshows.Select(f => new ItemViewModel { Type = "TvShow", Item = f }).ToList();
-                flag = true;
+                combinedItems = filteredTvShows.Select(ts => new ItemViewModel { Type = "TvShow", Item = ts }).ToList();
             }
             else if (isFilms && !isTvShows)
             {
-                var films = _filmsService.GetRelatedFilmsByKey(Keys.NoOfLikes).AsQueryable();
+                var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, genre, country, language, type, null);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    films = films.Where(t => t.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    films = films.Where(t => t.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    films = films.Where(t => t.Language == language);
-                }
-
-                combinedItems = films.Select(t => new ItemViewModel { Type = "Film", Item = t }).ToList();
-                flag = true;
+                combinedItems = filteredFilms.Select(t => new ItemViewModel { Type = "Film", Item = t }).ToList();
             }
             else
             {
-                var films = _filmsService.GetRelatedFilmsByKey(Keys.NoOfLikes).AsQueryable();
-                var tvShows = _tvShowsService.GetRelatedTvShowsByKey(Keys.NoOfLikes).AsQueryable();
+                var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, genre, country, language, null, false);
+                var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, genre, country, language, type, null);
 
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    films = films.Where(f => f.CategoryId == genreId);
-                    tvShows = tvShows.Where(t => t.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    films = films.Where(f => f.CountryId == countryId);
-                    tvShows = tvShows.Where(t => t.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value > 0)
-                {
-                    films = films.Where(f => f.Language == language);
-                    tvShows = tvShows.Where(t => t.Language == language);
-                }
-
-                if (type.HasValue && type.Value > 0)
-                {
-                    films = films.Where(f => f.Type == type);
-                    tvShows = tvShows.Where(t => t.Type == type);
-                }
-
-                combinedItems = films.Select(f => new ItemViewModel { Type = "Film", Item = f })
-                    .Concat(tvShows.Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
+                combinedItems = filteredFilms.Select(f => new ItemViewModel { Type = "Film", Item = f })
+                    .Concat(filteredTvShows.Select(t => new ItemViewModel { Type = "TvShow", Item = t })).ToList();
             }
-
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
             var viewModel = new WorksVM()
             {
-                Items = pagedItems,
+                Items = combinedItems,
                 FromHome = flag,
                 Film = isFilms,
                 TvShow = isTvShows
@@ -410,11 +232,11 @@ namespace PresentationLayer.Controllers
             return PartialView("_TopRated", viewModel);
         }
 
-        public async Task<IActionResult> Filter(string searchString)
+        public IActionResult Filter(string searchString)
         {
-            var producers =await _producersService.GetProducersForSearch(searchString);
+            var producers = _producersService.GetProducersForSearch(searchString);
 
-            var actors =await _actorsService.GetActorsForSearch(searchString);
+            var actors = _actorsService.GetActorsForSearch(searchString);
 
             var films = _filmsService.GetFilmsForSearch(searchString);
 

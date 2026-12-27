@@ -1,4 +1,5 @@
-﻿using BusinessLogicLayer.Helpers;
+﻿using BusinessLogicLayer.DTOs;
+using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
@@ -9,24 +10,20 @@ namespace BusinessLogicLayer.Services
     public class ActorsService : IActorsService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IFilmsService _filmsService;
-        private readonly ITvShowsService _tvShowsService;
 
-        public ActorsService(IUnitOfWork unitOfWork, IFilmsService filmsService, ITvShowsService tvShowsService)
+        public ActorsService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _filmsService = filmsService;
-            _tvShowsService = tvShowsService;
         }
 
         public async Task<Actor> GetActorByID(int id)
         {
-            return await _unitOfWork.Actors.GetById(id);
+            return await _unitOfWork.Actors.Get(id);
         }
 
-        public async Task<IEnumerable<Actor>> GetAllActors(int pageNumber, int pageSize)
+        public IEnumerable<Actor> GetAllActors(int pageNumber, int pageSize)
         {
-            return await _unitOfWork.Actors.GetAll(pageNumber, pageSize);
+            return _unitOfWork.Actors.GetAll(pageNumber, pageSize);
         }
 
         public async Task<Result> AddActor(Actor actor)
@@ -37,22 +34,15 @@ namespace BusinessLogicLayer.Services
                 await actor.clientFile.CopyToAsync(stream);
                 actor.dbImage = stream.ToArray();
 
-                var result = await _unitOfWork.Actors.Add(actor);
-                await _unitOfWork.SaveChanges();
+                var addedActor = await _unitOfWork.Actors.Add(actor);
 
-                return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while adding."
-                     };
+                var result = await _unitOfWork.Commit();
+
+                return addedActor is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> UpdateActor(Actor actor)
@@ -63,72 +53,59 @@ namespace BusinessLogicLayer.Services
                 await actor.clientFile.CopyToAsync(stream);
                 actor.dbImage = stream.ToArray();
 
-                var result = _unitOfWork.Actors.Update(actor);
-                await _unitOfWork.SaveChanges();
+                var updatedActor = _unitOfWork.Actors.Update(actor);
 
-                return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while updating."
-                     };
+                var result = await _unitOfWork.Commit();
+
+                return updatedActor is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result { Succeeded = false, Error = "An error ouccered while updating." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
-        public Result DeleteActor(Actor actor)
+        public async Task<Result> DeleteActor(Actor actor)
         {
-            var result = _unitOfWork.Actors.Delete(actor);
+            var deletedActor = _unitOfWork.Actors.Delete(actor);
 
-            return result is not null ? new Result() { Success = true } :
-                     new Result()
-                     {
-                         Success = false,
-                         Error = "An error ouccered while deleting."
-                     };
+            var result = await _unitOfWork.Commit();
+
+            return deletedActor is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
         }
 
-        public async Task<IEnumerable<Actor>> GetActorsForSearch(string key)
+        public IQueryable<Actor> GetActorsForSearch(string key)
         {
-            var results = (await _unitOfWork.Actors.GetAll())
-                .Where(a => a.Name.ToLower().Contains(key.ToLower()) || a.AnotherLangName.ToLower().Contains(key.ToLower()));
+            var result = _unitOfWork.Actors.GetAllByPredicate(a => a.Name.ToLower().Contains(key.ToLower())
+            || a.AnotherLangName.ToLower().Contains(key.ToLower()));
 
-            return results.Any() ? results : Enumerable.Empty<Actor>();
+            return result.Any() ? result : Enumerable.Empty<Actor>().AsQueryable();
         }
 
         public async Task<PersonDetailsDTO<Actor>> GetActorDetails(int id)
         {
-            var actor = await this.GetActorByID(id);
+            var actor = await _unitOfWork.Actors.Get(id);
 
             if (actor is not null)
             {
-                var ids1 = _unitOfWork.Actors.GetActorActorFilmsAndActorTvShows(id).actorFilms
+                var actorFilmsIDs = _unitOfWork.ActorFilms.GetAllByPredicate(af => af.ActorId == id)
                     .Select(a => a.FilmId);
 
                 List<Film> actorFilms = new List<Film>();
 
-                foreach (var filmID in ids1)
-                {
-                    actorFilms.AddRange(_filmsService.GetFilteredFilmsWithKey(filmID, Keys.ID));
-                }
+                foreach (var filmID in actorFilmsIDs)
+                    actorFilms.AddRange(_unitOfWork.Films.GetAllByPredicate(f => f.Id == filmID));
 
-                var ids2 = _unitOfWork.Actors.GetActorActorFilmsAndActorTvShows(id).actorTvShows
+                var actorTvSsowsIDs = _unitOfWork.ActorTvShows.GetAllByPredicate(af => af.ActorId == id)
                     .Select(a => a.TvShowId);
 
                 List<TvShow> actorTvShows = new List<TvShow>();
 
-                foreach (var tvShowID in ids2)
-                {
-                    actorTvShows.AddRange(_tvShowsService.GetFilteredTvShowsWithKey(tvShowID, Keys.ID));
-                }
+                foreach (var tvShowID in actorTvSsowsIDs)
+                    actorTvShows.AddRange(_unitOfWork.TvShows.GetAllByPredicate(ts => ts.Id == tvShowID));
 
-                var works = actorFilms.Select(f => new ItemDTO { Type = "Film", Item = f }).
-                    Concat(actorTvShows.Select(t => new ItemDTO { Type = "TvShow", Item = t })).ToList();
+                var works = actorFilms.Select(f => new ItemDTO { Type = "Film", Item = f })
+                    .Concat(actorTvShows.Select(t => new ItemDTO { Type = "TvShow", Item = t })).ToList();
 
                 return new PersonDetailsDTO<Actor>()
                 {

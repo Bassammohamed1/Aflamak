@@ -3,7 +3,6 @@ using BusinessLogicLayer.Helpers;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
-using Microsoft.CodeAnalysis.Elfie.Serialization;
 
 namespace BusinessLogicLayer.Services
 {
@@ -18,159 +17,106 @@ namespace BusinessLogicLayer.Services
 
         public async Task<Episode> GetEpisodeByID(int id)
         {
-            return await _unitOfWork.Episodes.GetById(id);
+            return await _unitOfWork.Episodes.Get(id);
         }
 
-        public async Task<IEnumerable<Episode>> GetAllEpisodes(int pageNumber, int pageSize)
+        public IEnumerable<Episode> GetAllEpisodes(int pageNumber, int pageSize)
         {
-            return await _unitOfWork.Episodes.GetAll(pageNumber, pageSize);
+            return _unitOfWork.Episodes.GetAllEpisodesWithAllDependencies(pageNumber, pageSize);
         }
 
         public async Task<Result> AddEpisode(Episode episode)
         {
-            var result = await _unitOfWork.Episodes.Add(episode);
-            await _unitOfWork.SaveChanges();
+            var addedEpisode = await _unitOfWork.Episodes.Add(episode);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while adding."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return addedEpisode is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
         }
 
         public async Task<Result> UpdateEpisode(Episode episode)
         {
-            var result = _unitOfWork.Episodes.Update(episode);
-            await _unitOfWork.SaveChanges();
+            var updatedEpisode = _unitOfWork.Episodes.Update(episode);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while updating."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return updatedEpisode is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
         }
 
         public async Task<Result> DeleteEpisode(Episode episode)
         {
-            var result = _unitOfWork.Episodes.Delete(episode);
-            await _unitOfWork.SaveChanges();
+            var deletedEpisode = _unitOfWork.Episodes.Delete(episode);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while deleting."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return deletedEpisode is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
         }
 
-        public EpisodeDTO GetRecentEpisodes(int? page)
+        public async Task<EpisodeDTO> GetRecentEpisodes(int? paramPageNumber, int? paramPageSize)
         {
-            int pageSize = 9;
-            int pageNumber = page ?? 1;
+            int pageSize = paramPageSize ?? 9;
+            int pageNumber = paramPageNumber ?? 1;
 
-            var allEpisodes = _unitOfWork.Episodes.GetAllEpisodes();
+            var allEpisodes = _unitOfWork.Episodes.GetAllEpisodesWithAllDependencies(pageNumber, pageSize).OrderByDescending(x => x.Date).ToList();
 
-            var episodes = allEpisodes
-                .Where(e => (e.Part.Month == DateTime.Now.Month || e.Part.Month == DateTime.Now.Month - 1) && e.Part.Date == DateTime.Now.Year)
-                .OrderByDescending(x => x.Part.Month);
-
-            int totalItems = episodes.Count();
+            int totalItems = allEpisodes.Count();
             int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
-            var pagedItems = episodes.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
 
-            var viewModel = new EpisodeDTO
+            var dto = new EpisodeDTO
             {
-                Episodes = pagedItems,
+                Episodes = allEpisodes,
                 CurrentPage = pageNumber,
                 TotalPages = totalPages
             };
 
-            return viewModel;
+            return dto;
         }
 
-        public EpisodeDTO LoadMoreEpisodes(int? page)
+        public async Task<EpisodeDTO> LoadMoreEpisodes(int? page)
         {
             int pageSize = 9;
             int pageNumber = page ?? 1;
 
-            var data = this.GetRecentEpisodes(1).Episodes.ToList();
+            var episodes = (await this.GetRecentEpisodes(pageNumber, pageSize)).Episodes.ToList();
 
-            var pagedItems = data.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
-
-            var viewModel = new EpisodeDTO
+            var dto = new EpisodeDTO
             {
-                Episodes = pagedItems,
+                Episodes = episodes
             };
 
-            return viewModel;
+            return dto;
         }
 
-        public async Task<EpisodeDetailsDTO> EpisodeDetails(int id, bool isAuthenticated, string? userID)
+        public async Task<EpisodeDetailsDTO> EpisodeDetails(int id, string? userID)
         {
-            if (isAuthenticated)
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == (userID ?? string.Empty) && ui.ItemId == id);
+
+            var episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(id);
+
+            if (episode is null)
+                return new EpisodeDetailsDTO();
+
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(episode.PartId).ToList();
+
+            var dto = new EpisodeDetailsDTO()
             {
-                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, id);
+                Episode = episode,
+                Episodes = episodes,
+                HasUserLiked = interaction is null ? false : interaction.IsLiked,
+                HasUserDisliked = interaction is null ? false : interaction.IsDisLiked
+            };
 
-                var episode = await _unitOfWork.Episodes.GetById(id);
-
-                if (episode is null)
-                    return new EpisodeDetailsDTO();
-
-                var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(episode.PartId).ToList();
-
-                if (interaction is not null)
-                {
-                    var viewModel = new EpisodeDetailsDTO()
-                    {
-                        Episode = episode,
-                        Episodes = episodes,
-                        HasUserLiked = interaction.IsLiked,
-                        HasUserDisliked = interaction.IsDisLiked
-                    };
-
-                    return viewModel;
-                }
-                else
-                {
-                    var viewModel = new EpisodeDetailsDTO()
-                    {
-                        Episode = episode,
-                        Episodes = episodes,
-                        HasUserLiked = false,
-                        HasUserDisliked = false
-                    };
-
-                    return viewModel;
-                }
-            }
-            else
-            {
-                var episode = await _unitOfWork.Episodes.GetById(id);
-
-                if (episode is null)
-                    return new EpisodeDetailsDTO();
-
-                var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(episode.PartId).ToList();
-
-                var viewModel = new EpisodeDetailsDTO()
-                {
-                    Episode = episode,
-                    Episodes = episodes,
-                    HasUserLiked = false,
-                    HasUserDisliked = false
-                };
-
-                return viewModel;
-            }
+            return dto;
         }
 
         public async Task<EpisodeDetailsDTO> LikeEpisode(int episodeID, string userID)
         {
             Episode episode = new Episode();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, episodeID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == episodeID);
 
             if (interaction == null)
             {
@@ -184,7 +130,7 @@ namespace BusinessLogicLayer.Services
 
                 await _unitOfWork.Interactions.Add(interaction);
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfLikes += 1;
             }
             else if (interaction.IsDisLiked)
@@ -192,7 +138,7 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = true;
                 interaction.IsDisLiked = false;
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfLikes += 1;
                 episode.NoOfDisLikes -= 1;
             }
@@ -200,14 +146,15 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsLiked = false;
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
-            await _unitOfWork.SaveChanges();
 
-            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(episode.PartId).ToList();
+            var result = await _unitOfWork.Commit();
+
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(episode.PartId).ToList();
 
             var data = new EpisodeDetailsDTO()
             {
@@ -224,7 +171,7 @@ namespace BusinessLogicLayer.Services
         {
             Episode episode = new Episode();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, episodeID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == episodeID);
 
             if (interaction == null)
             {
@@ -237,7 +184,7 @@ namespace BusinessLogicLayer.Services
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfDisLikes += 1;
             }
             else if (interaction.IsLiked)
@@ -245,7 +192,7 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = false;
                 interaction.IsDisLiked = true;
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfDisLikes += 1;
                 episode.NoOfLikes -= 1;
             }
@@ -253,15 +200,15 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsDisLiked = false;
 
-                episode = await _unitOfWork.Episodes.GetById(episodeID);
+                episode = await _unitOfWork.Episodes.GetEpisodeWithAllDependencies(episodeID);
                 episode.NoOfDisLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
 
-            await _unitOfWork.SaveChanges();
+            var result = await _unitOfWork.Commit();
 
-            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesWithPartId(episode.PartId).ToList();
+            var episodes = _unitOfWork.Episodes.GetFilteredEpisodesByPartIdWithAllDependencies(episode.PartId).ToList();
 
             var data = new EpisodeDetailsDTO()
             {
@@ -272,11 +219,6 @@ namespace BusinessLogicLayer.Services
             };
 
             return data;
-        }
-
-        public IEnumerable<Part> GetAllPartsForSelectList()
-        {
-            return _unitOfWork.Parts.GetAllPartsForSelectList();
         }
     }
 }

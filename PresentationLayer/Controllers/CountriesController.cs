@@ -2,6 +2,7 @@
 using DataAccessLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -15,12 +16,12 @@ namespace PresentationLayer.Controllers
             _countriesService = countriesService;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Country> result = await _countriesService.GetAllCountries(pageNumber, pageSize);
+            IEnumerable<Country> result = _countriesService.GetAllCountries(pageNumber, pageSize).ToPagedList();
 
             return View(result);
         }
@@ -38,8 +39,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _countriesService.AddCountry(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -47,17 +47,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _countriesService.GetCountryByID(Id);
+            var country = await _countriesService.GetCountryByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return country is not null ? View(country) : NotFound();
         }
 
         [HttpPost]
@@ -68,8 +65,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _countriesService.UpdateCountry(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -77,27 +73,23 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _countriesService.GetCountryByID(Id);
+            var country = await _countriesService.GetCountryByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return country is not null ? View(country) : NotFound();
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
         public async Task<IActionResult> Delete(Country data)
         {
-            var result =await _countriesService.DeleteCountry(data);
+            var result = await _countriesService.DeleteCountry(data);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(data);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
         }
     }
 }

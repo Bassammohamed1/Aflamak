@@ -4,7 +4,7 @@ using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
-using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BusinessLogicLayer.Services
 {
@@ -19,183 +19,46 @@ namespace BusinessLogicLayer.Services
 
         public async Task<Film> GetFilmByID(int id)
         {
-            return await _unitOfWork.Films.GetFilmById(id);
+            return await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == id);
         }
 
-        public IEnumerable<Film> GetFilms(Keys? key, Languages? language, ItemType? itemType)
+        public IEnumerable<Film> GetFilms(int pageNumber, int pageSize, Expression<Func<Film, bool>>? match, Keys? orderKey, bool? asc)
         {
-            if (language is null && itemType == ItemType.فيلم && key is not null)
-                return _unitOfWork.Films.GetFilms().AsQueryable()
-                    .OrderByDescending(x => EF.Property<object>(x, key.ToString()))
-                    .ThenByDescending(x => key == Keys.Year ? x.Month : x.Id)
-                    .Where(m => m.Type == 1);
-
-            else if (language is not null && itemType is null)
-                return _unitOfWork.Films.GetFilms()
-                 .Where(m => m.Type == 1 && m.Language == (int)language);
-
-            else if (itemType is not null && language is null)
-                return _unitOfWork.Films.GetFilms()
-                    .OrderByDescending(x => x.NoOfLikes)
-                    .Where(m => m.Type == 3);
-            else
-                return _unitOfWork.Films.GetFilms();
+            return _unitOfWork.Films.GetFilmsWithAllDependencies(pageNumber, pageSize, match, orderKey, orderKey == Keys.Year ? Keys.Month : Keys.Id, asc);
         }
 
-        public async Task<IEnumerable<Film>> GetAllFilms(int pageNumber, int pageSize)
+        public async Task<IEnumerable<Film>> GetFilteredFilms(int pageNumber, int pageSize, string? genre, string? country, int? language, int? type, int? year)
         {
-            return await _unitOfWork.Films.GetAllFilms(pageNumber, pageSize);
-        }
+            var query = await _unitOfWork.Films.GetAll();
 
-        public IQueryable<Film> GetFilteredFilmsWithKey(int id, Keys key)
-        {
-            if (key == Keys.ID)
-                return _unitOfWork.Films.GetFilteredFilmsWithID(id);
-
-            else if (key == Keys.Producer)
-                return _unitOfWork.Films.GetFilteredFilmsWithProducerID(id);
-
-            else
-                return Enumerable.Empty<Film>().AsQueryable();
-        }
-
-        public async Task<IEnumerable<Film>> GetAllFilmsOrderedByKey(int pageNumber, int pageSize, Keys key)
-        {
-            return await _unitOfWork.Films.GetAllFilmsOrderedByKey(pageNumber, pageSize, key);
-        }
-
-        public IQueryable<Film> GetFilteredFilms(string genre, string country, int? language, int? year, bool isArabic = false, bool isCartoon = false)
-        {
-            if (isArabic && !isCartoon)
+            if (!string.IsNullOrEmpty(genre))
             {
-                var query = GetFilms(null, Languages.عربي, null).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var films = query;
-
-                return films;
-            }
-            else if (isCartoon && !isArabic)
-            {
-                var query = GetFilms(null, null, ItemType.كرتون).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var films = query;
-
-                return films;
-            }
-            else
-            {
-                var query = GetFilms(null, null, null).AsQueryable();
-
-                if (!string.IsNullOrEmpty(genre))
-                {
-                    int genreId = int.Parse(genre);
-                    query = query.Where(f => f.CategoryId == genreId);
-                }
-
-                if (!string.IsNullOrEmpty(country))
-                {
-                    int countryId = int.Parse(country);
-                    query = query.Where(f => f.CountryId == countryId);
-                }
-
-                if (language.HasValue && language.Value != 0)
-                {
-                    query = query.Where(f => f.Language == language);
-                }
-
-                if (year.HasValue)
-                {
-                    query = query.Where(f => f.Year == year);
-                }
-
-                var films = query;
-
-                return films;
-            }
-        }
-
-        public IQueryable<Film> GetRelatedFilmsByKey(Keys key)
-        {
-            List<Film> data = new List<Film>();
-
-            if (key == Keys.NoOfLikes)
-            {
-                var result = _unitOfWork.Films.GetFilms()
-                    .OrderBy(f => f.Name)
-                    .Where(f => f.NoOfLikes > 5000).ToList();
-
-                if (result.Any())
-                {
-                    data.AddRange(result);
-
-                    return data.AsQueryable();
-                }
-            }
-            else if (key == Keys.Year)
-            {
-                var result1 = _unitOfWork.Films.GetFilms()
-                    .OrderBy(f => f.Name)
-                    .Where(f => f.Month < 8 && f.Year == DateTime.Now.Year).ToList();
-
-                if (result1 is not null)
-                    data.AddRange(result1);
-
-                var result2 = _unitOfWork.Films.GetFilms()
-                    .OrderBy(f => f.Name)
-                    .Where(f => f.Month >= 8 && (f.Year == DateTime.Now.Year || f.Year == DateTime.Now.Year - 1)).ToList();
-
-                if (result2 is not null)
-                    data.AddRange(result2);
-
-                if (data.Any())
-                    return data.AsQueryable();
+                int genreId = int.Parse(genre);
+                query = query.Where(f => f.CategoryId == genreId);
             }
 
-            return Enumerable.Empty<Film>().AsQueryable();
+            if (!string.IsNullOrEmpty(country))
+            {
+                int countryId = int.Parse(country);
+                query = query.Where(f => f.CountryId == countryId);
+            }
+
+            if (type.HasValue && type.Value > 0)
+            {
+                query = query.Where(f => f.Type == type);
+            }
+
+            if (language.HasValue && language.Value > 0)
+            {
+                query = query.Where(f => f.Language == language);
+            }
+
+            if (year.HasValue)
+            {
+                query = query.Where(f => f.Year == year);
+            }
+
+            return query.Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
         public async Task<Result> AddFilm(FilmDTO data)
@@ -230,21 +93,15 @@ namespace BusinessLogicLayer.Services
                     ProducerId = data.ProducerId
                 };
 
-                var result = await _unitOfWork.Films.AddFilm(film, data.ActorsId);
+                var addedFilm = await _unitOfWork.Films.AddFilm(film, data.ActorsId);
 
-                return result is not null ? new Result() { Success = true } :
-                    new Result()
-                    {
-                        Success = false,
-                        Error = "An error ouccered while adding."
-                    };
+                var result = await _unitOfWork.Commit();
+
+                return addedFilm is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
             }
 
-            return new Result()
-            {
-                Success = false,
-                Error = "clientFile is missing."
-            };
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
         }
 
         public async Task<Result> UpdateFilm(FilmDTO data)
@@ -278,103 +135,57 @@ namespace BusinessLogicLayer.Services
                     ProducerId = data.ProducerId
                 };
 
-                var result = await _unitOfWork.Films.UpdateFilm(film, data.ActorsId);
+                var updatedFilm = await _unitOfWork.Films.UpdateFilm(film, data.ActorsId);
 
-                return result is not null ? new Result() { Success = true } :
-                    new Result()
-                    {
-                        Success = false,
-                        Error = "An error ouccered while updating."
-                    };
+                var result = await _unitOfWork.Commit();
+
+                return updatedFilm is not null && result > 0 ? new Result() { Succeeded = true }
+                : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
             }
 
-            return new Result()
+            return new Result() { Succeeded = false, Error = "clientFile is missing." };
+        }
+
+        public async Task<Result> DeleteFilm(Film film)
+        {
+            var deletedFilm = _unitOfWork.Films.Delete(film);
+
+            var result = await _unitOfWork.Commit();
+
+            return deletedFilm is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
+        }
+
+        public async Task<FilmDetailsDTO> FilmDetails(int filmID, string? userID)
+        {
+            var film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
+
+            if (film is null)
+                throw new NullReferenceException();
+
+            var films = _unitOfWork.Films.GetFilmsWithAllDependencies(1, 10, f => (f.Root != null && f.Root == film.Root)
+            || (f.Producer.Id == film.ProducerId && f.Type == film.Type)
+            || (f.CategoryId == film.CategoryId && f.Type == film.Type),
+            null, null, null).ToList();
+
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(i => i.UserId == (userID ?? string.Empty) && i.ItemId == filmID);
+
+            var viewModel = new FilmDetailsDTO()
             {
-                Success = false,
-                Error = "clientFile is missing."
+                Film = film,
+                RelatedFilms = films,
+                HasUserLiked = interaction is not null ? interaction.IsLiked : false,
+                HasUserDisliked = interaction is not null ? interaction.IsDisLiked : false,
             };
-        }
 
-        public Result DeleteFilm(Film film)
-        {
-            var result = _unitOfWork.Films.Delete(film);
-
-            return result is not null ? new Result() { Success = true } :
-                new Result()
-                {
-                    Success = false,
-                    Error = "An error ouccered while deleting."
-                };
-        }
-
-        public async Task<FilmDetailsDTO> FilmDetails(int filmID, bool isAuthenticated, string? userID)
-        {
-            if (isAuthenticated)
-            {
-                var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
-
-                var film = await _unitOfWork.Films.GetFilmById(filmID);
-
-                if (film == null)
-                    throw new NullReferenceException();
-
-                var films = _unitOfWork.Films.GetFilms().ToList();
-                films = films
-                    .Where(f => f.Root != null && f.Root == film.Root || f.Producer.Id == film.ProducerId && f.Type == film.Type || f.CategoryId == film.CategoryId && f.Type == film.Type).Take(10).ToList();
-
-                if (interaction is not null)
-                {
-                    var viewModel = new FilmDetailsDTO()
-                    {
-                        Film = film,
-                        RelatedFilms = films,
-                        HasUserLiked = interaction.IsLiked,
-                        HasUserDisliked = interaction.IsDisLiked
-                    };
-
-                    return viewModel;
-                }
-                else
-                {
-                    var viewModel = new FilmDetailsDTO()
-                    {
-                        Film = film,
-                        RelatedFilms = films,
-                        HasUserLiked = false,
-                        HasUserDisliked = false
-                    };
-
-                    return viewModel;
-                }
-            }
-            else
-            {
-                var film = await _unitOfWork.Films.GetFilmById(filmID);
-
-                if (film == null)
-                    throw new NullReferenceException();
-
-                var films = _unitOfWork.Films.GetFilms().ToList();
-                films = films
-                    .Where(f => f.Root != null && f.Root == film.Root || f.Producer.Id == film.ProducerId && f.Type == film.Type || f.CategoryId == film.CategoryId && f.Type == film.Type).Take(10).ToList();
-
-                var viewModel = new FilmDetailsDTO()
-                {
-                    Film = film,
-                    RelatedFilms = films,
-                    HasUserLiked = false,
-                    HasUserDisliked = false
-                };
-
-                return viewModel;
-            }
+            return viewModel;
         }
 
         public async Task<FilmDetailsDTO> LikeFilm(int filmID, string userID)
         {
             Film film = new Film();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(ui => ui.UserId == userID && ui.ItemId == filmID);
 
             if (interaction == null)
             {
@@ -385,9 +196,10 @@ namespace BusinessLogicLayer.Services
                     IsLiked = true,
                     IsDisLiked = false
                 };
+
                 await _unitOfWork.Interactions.Add(interaction);
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
                 film.NoOfLikes += 1;
             }
             else if (interaction.IsDisLiked)
@@ -395,7 +207,8 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = true;
                 interaction.IsDisLiked = false;
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
+
                 film.NoOfLikes += 1;
                 film.NoOfDisLikes -= 1;
             }
@@ -403,17 +216,18 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsLiked = false;
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
+
                 film.NoOfLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
-            await _unitOfWork.SaveChanges();
 
-            var films = _unitOfWork.Films.GetFilms().ToList();
+            await _unitOfWork.Commit();
 
-            films = films.Where(f => f.Root != null && f.Root == film.Root || f.Producer.Id == film.ProducerId && f.Type == film.Type || f.CategoryId == film.CategoryId && f.Type == film.Type)
-                .Take(10).ToList();
+            var films = _unitOfWork.Films.GetFilmsWithAllDependencies(1, 10, f => f.Root != null && (f.Root == film.Root || f.Producer.Id == film.ProducerId)
+            && (f.Type == film.Type || f.CategoryId == film.CategoryId)
+            && f.Type == film.Type, null, null, null).ToList();
 
             var viewModel = new FilmDetailsDTO()
             {
@@ -430,7 +244,7 @@ namespace BusinessLogicLayer.Services
         {
             Film film = new Film();
 
-            var interaction = await _unitOfWork.Interactions.GetUserInteractionsByItemID(userID, filmID);
+            var interaction = await _unitOfWork.Interactions.GetByPredicate(i => i.UserId == userID && i.ItemId == filmID);
 
             if (interaction == null)
             {
@@ -443,7 +257,7 @@ namespace BusinessLogicLayer.Services
                 };
                 await _unitOfWork.Interactions.Add(interaction);
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
                 film.NoOfDisLikes += 1;
             }
             else if (interaction.IsLiked)
@@ -451,7 +265,8 @@ namespace BusinessLogicLayer.Services
                 interaction.IsLiked = false;
                 interaction.IsDisLiked = true;
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
+
                 film.NoOfDisLikes += 1;
                 film.NoOfLikes -= 1;
             }
@@ -459,18 +274,19 @@ namespace BusinessLogicLayer.Services
             {
                 interaction.IsDisLiked = false;
 
-                film = await _unitOfWork.Films.GetById(filmID);
+                film = await _unitOfWork.Films.GetFilmByPredicateWithAllDependencies(f => f.Id == filmID);
+
                 film.NoOfDisLikes -= 1;
 
                 _unitOfWork.Interactions.Delete(interaction);
             }
 
-            await _unitOfWork.SaveChanges();
+            var result = await _unitOfWork.Commit();
 
-            var films = _unitOfWork.Films.GetFilms().ToList();
-
-            films = films.Where(f => f.Root != null && f.Root == film.Root || f.Producer.Id == film.ProducerId && f.Type == film.Type || f.CategoryId == film.CategoryId && f.Type == film.Type)
-                .Take(10).ToList();
+            var films = _unitOfWork.Films.GetFilmsWithAllDependencies(1, 10, f => f.Root != null
+            && (f.Root == film.Root || f.Producer.Id == film.ProducerId)
+            && (f.Type == film.Type || f.CategoryId == film.CategoryId)
+            && f.Type == film.Type, null, null, null).ToList();
 
             var viewModel = new FilmDetailsDTO()
             {
@@ -483,11 +299,11 @@ namespace BusinessLogicLayer.Services
             return viewModel;
         }
 
-        public IEnumerable<Film> GetFilmsForSearch(string key)
+        public IQueryable<Film> GetFilmsForSearch(string key)
         {
-            var result = _unitOfWork.Films.GetFilms().Where(a => a.Name.ToLower().Contains(key.ToLower()));
+            var result = _unitOfWork.Films.GetAllByPredicate(a => a.Name.ToLower().Contains(key.ToLower()));
 
-            return result.Any() ? result : Enumerable.Empty<Film>();
+            return result.Any() ? result : Enumerable.Empty<Film>().AsQueryable();
         }
 
         public async Task<FilmDataForSelectListsDTO> GetFilmDataForSelectLists()

@@ -1,17 +1,14 @@
 ﻿using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
+using System.Linq.Expressions;
 
 namespace DataAccessLayer.Repository.Interfaces
 {
     public interface IFilmsRepository : IRepository<Film>
     {
-        Task<Film> GetFilmById(int id);
-        IEnumerable<Film> GetFilms();
-        Task<IEnumerable<Film>> GetAllFilms(int pageNumber, int pageSize);
-        Task<IEnumerable<Film>> GetAllFilmsOrderedByKey(int pageNumber, int pageSize, Keys key);
-        IQueryable<Film> GetFilteredFilmsWithID(int id);
-        IQueryable<Film> GetFilteredFilmsWithProducerID(int id);
-        Task<Film?> AddFilm(Film data, List<int> actorsIDs);
-        Task<Film?> UpdateFilm(Film data, List<int> actorsIDs);
+        Task<Film> GetFilmByPredicateWithAllDependencies(Expression<Func<Film, bool>> match);
+        IEnumerable<Film> GetFilmsWithAllDependencies(int pageNumber, int pageSize, Expression<Func<Film, bool>>? match, Keys? orderKey, Keys? thenByOrderKey, bool? asc);
+        Task<Film?> AddFilm(Film film, List<int> actorsIDs);
+        Task<Film?> UpdateFilm(Film film, List<int> actorsIDs);
     }
 }

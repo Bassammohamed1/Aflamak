@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PresentationLayer.ViewModels;
 using System.Security.Claims;
-using X.PagedList;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -25,15 +25,10 @@ namespace PresentationLayer.Controllers
         {
             var allNeededData = await _filmsService.GetFilmDataForSelectLists();
 
-            var actors = allNeededData.Actors;
-            var producers = allNeededData.Producers;
-            var categories = allNeededData.Categories;
-            var countries = allNeededData.Countries;
-
-            actors = actors.OrderBy(x => x.Name).ToList();
-            producers = producers.OrderBy(x => x.Name).ToList();
-            categories = categories.OrderBy(x => x.Name).ToList();
-            countries = countries.OrderBy(x => x.Name).ToList();
+            var actors = allNeededData.Actors.OrderBy(x => x.Name).ToList();
+            var producers = allNeededData.Producers.OrderBy(x => x.Name).ToList();
+            var categories = allNeededData.Categories.OrderBy(x => x.Name).ToList();
+            var countries = allNeededData.Countries.OrderBy(x => x.Name).ToList();
 
             SelectList actorsList = new SelectList(actors, "Id", "Name");
             SelectList producersList = new SelectList(producers, "Id", "Name");
@@ -46,35 +41,50 @@ namespace PresentationLayer.Controllers
             ViewBag.MyBag4 = countriesList;
         }
 
-        public async Task<IActionResult> Index(int? page, bool sortLikes = false, bool sortDate = false)
+        private void CreateLanguagesAndDatesSelecLists()
+        {
+            var enumValues = Enum.GetValues(typeof(Languages))
+                .Cast<Languages>().Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
+
+            SelectList enumSelectList = new SelectList(enumValues, "Id", "Name");
+
+            ViewBag.MyBag5 = enumSelectList;
+
+            List<int> datesList = Enumerable.Range(1950, DateTime.Now.Year - 1950).ToList();
+
+            var dates = datesList.OrderByDescending(x => x)
+                .Select(n => new { Value = n, Text = n.ToString() }).ToList();
+
+            ViewBag.MyBag6 = dates;
+        }
+
+        public async Task<IActionResult> Index(int? page, bool sortLikes = false, bool sortDate = false, bool sortLang = false)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
             IEnumerable<Film> result;
 
-            if (!sortDate && !sortLikes)
-            {
-                result = await _filmsService.GetAllFilms(pageNumber, pageSize);
-            }
-            else if (sortLikes && !sortDate)
-            {
-                result = await _filmsService.GetAllFilmsOrderedByKey(pageNumber, pageSize, Keys.NoOfLikes);
-            }
+            if (sortDate && !sortLikes && !sortLang)
+                result = _filmsService.GetFilms(pageNumber, pageSize, null, Keys.Year, true);
+
+            else if (sortLikes && !sortDate && !sortLang)
+                result = _filmsService.GetFilms(pageNumber, pageSize, null, Keys.NoOfLikes, true);
+
+            else if (sortLang && !sortLikes && !sortDate)
+                result = _filmsService.GetFilms(pageNumber, pageSize, null, Keys.Language, true);
+
             else
-            {
-                result = await _filmsService.GetAllFilmsOrderedByKey(pageNumber, pageSize, Keys.Year);
-            }
+                result = _filmsService.GetFilms(pageNumber, pageSize, null, null, null);
 
             ViewBag.SortLikes = sortLikes;
             ViewBag.SortDate = sortDate;
-            ViewBag.SortLanguage = sortDate;
 
-            return View(result);
+            return View(result.ToPagedList());
         }
 
         public async Task<IActionResult> Add()
         {
-            await this.CreateNeededSelectLists();
+            await CreateNeededSelectLists();
 
             return View();
         }
@@ -87,8 +97,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _filmsService.AddFilm(film);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(film);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(film);
             }
             else
             {
@@ -96,23 +105,21 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
+
+            var movie = await _filmsService.GetFilmByID(id);
+
+            var languageEnum = (Languages)movie.Language.Value;
+
+            var typeEnum = (ItemType)movie.Type.Value;
+
+            if (movie is null)
                 return NotFound();
 
-            var movie = await _filmsService.GetFilmByID(Id);
-
-            int languageId = movie.Language.Value;
-            Languages languageEnum = (Languages)languageId;
-
-            int typeId = movie.Type.Value;
-            ItemType typeEnum = (ItemType)typeId;
-
-            if (movie == null)
-                return NotFound();
-
-            var result = new FilmViewModel()
+            var result = new FilmDTO()
             {
                 Id = movie.Id,
                 Name = movie.Name,
@@ -132,7 +139,7 @@ namespace PresentationLayer.Controllers
                 ActorsId = movie.ActorFilms.Select(a => a.ActorId).ToList()
             };
 
-            await this.CreateNeededSelectLists();
+            await CreateNeededSelectLists();
 
             return View(result);
         }
@@ -145,8 +152,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _filmsService.UpdateFilm(film);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(film);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(film);
             }
             else
             {
@@ -154,97 +160,60 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (Id == null || Id == 0)
-                return NotFound();
+            var movie = await _filmsService.GetFilmByID(id);
 
-            var movie = await _filmsService.GetFilmByID(Id);
-
-            if (movie == null)
-                return NotFound();
-
-            return View(movie);
+            return movie is not null ? View(movie) : NotFound();
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public IActionResult Delete(Film film)
+        public async Task<IActionResult> Delete(Film film)
         {
-            var result = _filmsService.DeleteFilm(film);
+            var result = await _filmsService.DeleteFilm(film);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(film);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(film);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null || id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (User.Identity.IsAuthenticated)
+            var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var film = await _filmsService.FilmDetails(id, userID);
+
+            var data = new FilmDetailsVM()
             {
-                var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Film = film.Film,
+                HasUserDisliked = film.HasUserDisliked,
+                HasUserLiked = film.HasUserLiked,
+                RelatedFilms = film.RelatedFilms
+            };
 
-                var film = await _filmsService.FilmDetails(id, true, userID);
-
-                var data = new FilmDetailsVM()
-                {
-                    Film = film.Film,
-                    HasUserDisliked = film.HasUserDisliked,
-                    HasUserLiked = film.HasUserLiked,
-                    RelatedFilms = film.RelatedFilms
-                };
-
-                return View(data);
-            }
-            else
-            {
-                var film = await _filmsService.FilmDetails(id, false, null);
-
-                var data = new FilmDetailsVM()
-                {
-                    Film = film.Film,
-                    HasUserDisliked = film.HasUserDisliked,
-                    HasUserLiked = film.HasUserLiked,
-                    RelatedFilms = film.RelatedFilms
-                };
-
-                return View(data);
-            }
+            return View(data);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> FilmsList(int page = 1, bool isArabic = false, bool isCartoon = false)
         {
             int pageSize = 9;
-            bool flag = false;
-            List<Film> films = new List<Film>();
+            bool flag = isArabic || isCartoon;
 
-            if (isArabic && !isCartoon)
-            {
-                films = _filmsService.GetFilms(null, Languages.عربي, null).ToList();
-                flag = true;
-            }
-            else if (isCartoon && !isArabic)
-            {
-                films = _filmsService.GetFilms(null, null, ItemType.كرتون).ToList();
-                flag = true;
-            }
-            else
-            {
-                films = _filmsService.GetFilms(null, null, null).ToList();
-            }
+            var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, null, null, isArabic ? 1 : null, isCartoon ? 3 : 1, null);
 
-            int totalItems = films.Count;
+            int totalItems = filteredFilms.Count();
             int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
-            var pagedItems = films.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
             var viewModel = new FilmVM
             {
-                Films = pagedItems,
+                Films = filteredFilms.ToList(),
                 CurrentPage = page,
                 TotalPages = totalPages,
                 FromHome = flag,
@@ -252,56 +221,23 @@ namespace PresentationLayer.Controllers
                 Cartoon = isCartoon
             };
 
-            var enumValues = Enum.GetValues(typeof(Languages))
-                .Cast<Languages>().Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
-
-            SelectList enumSelectList = new SelectList(enumValues, "Id", "Name");
-            ViewBag.MyBag5 = enumSelectList;
-
-            await this.CreateNeededSelectLists();
-
-            List<int> datesList = new List<int>();
-
-            for (int i = 1950; i <= DateTime.Now.Year; i++)
-            {
-                datesList.Add(i);
-            }
-
-            var dates = datesList.OrderByDescending(x => x)
-                .Select(n => new { Value = n, Text = n.ToString() }).ToList();
-
-            ViewBag.MyBag6 = dates;
+            await CreateNeededSelectLists();
+            CreateLanguagesAndDatesSelecLists();
 
             return View(viewModel);
         }
 
         [AllowAnonymous]
-        public IActionResult LoadMoreFilms(int page, string genre, string country, int? language, int? year, bool fromHome = false, bool isArabic = false, bool isCartoon = false)
+        public async Task<IActionResult> LoadMoreFilms(int page, string genre, string country, int? language, int? year, bool isArabic = false, bool isCartoon = false)
         {
             int pageSize = 9;
-            bool flag = false;
-            List<Film> combinedItems = new List<Film>();
+            bool flag = isArabic || isCartoon;
 
-            if (isArabic && !isCartoon)
-            {
-                combinedItems = _filmsService.GetFilteredFilms(genre, country, language, year, true, false).ToList();
-                flag = true;
-            }
-            else if (isCartoon && !isArabic)
-            {
-                combinedItems = _filmsService.GetFilteredFilms(genre, country, language, year, false, true).ToList();
-                flag = true;
-            }
-            else
-            {
-                combinedItems = _filmsService.GetFilteredFilms(genre, country, language, year).ToList();
-            }
-
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            var filteredFilms = await _filmsService.GetFilteredFilms(page, pageSize, genre, country, isArabic ? 1 : language, isCartoon ? 3 : 1, year);
 
             var viewModel = new FilmVM()
             {
-                Films = pagedItems,
+                Films = filteredFilms.ToList(),
                 FromHome = flag,
                 Arabic = isArabic,
                 Cartoon = isCartoon
@@ -310,7 +246,7 @@ namespace PresentationLayer.Controllers
             return PartialView("_FilmItems", viewModel);
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> LikeFilm(int filmId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -328,7 +264,7 @@ namespace PresentationLayer.Controllers
             return View("Details", viewModel);
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> DislikeFilm(int filmId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

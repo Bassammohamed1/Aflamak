@@ -3,7 +3,7 @@ using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using X.PagedList;
+using System.Linq.Expressions;
 
 namespace DataAccessLayer.Repository
 {
@@ -16,103 +16,62 @@ namespace DataAccessLayer.Repository
             _context = context;
         }
 
-        public async Task<TvShow?> GetTvShowById(int id)
+        public async Task<TvShow> GetTvShowByPredicateWithAllDependencies(Expression<Func<TvShow, bool>> match)
         {
-            return await _context.TvShows.AsNoTracking().Include(x => x.Producer).Include(x => x.Category)
+            return await _context.TvShows.AsSplitQuery().Include(x => x.Producer).Include(x => x.Category)
                 .Include(x => x.Country).Include(y => y.ActorTvShows).ThenInclude(z => z.Actor)
-                .FirstOrDefaultAsync(s => s.Id == id);
+                .FirstOrDefaultAsync(match);
         }
 
-        public IEnumerable<TvShow> GetTvShows()
+        public IEnumerable<TvShow> GetTvShowsWithAllDependencies(int pageNumber, int pageSize, Expression<Func<TvShow, bool>>? match, Keys? orderKey, Keys? thenByOrderKey, bool? asc)
         {
-            return _context.TvShows.AsNoTracking().OrderBy(f => f.Name)
-                .Include(m => m.Producer).Include(m => m.Category).Include(m => m.Country).Include(x => x.ActorTvShows)
-                .ThenInclude(m => m.Actor)
-                .AsSplitQuery();
+            var query = _context.TvShows.AsNoTracking().AsSplitQuery()
+                .Include(m => m.Category).Include(m => m.Country).Include(m => m.Producer)
+                .Include(x => x.ActorTvShows).ThenInclude(m => m.Actor).AsQueryable();
+
+            if (match is not null)
+                query = query.Where(match);
+
+            if (orderKey is not null && asc is not null)
+            {
+                if (thenByOrderKey is null)
+                    query = asc == true ? query.OrderBy(f => EF.Property<object>(f, orderKey.ToString())) :
+                        query.OrderByDescending(f => EF.Property<object>(f, orderKey.ToString()));
+
+                else
+                    query = asc == true ? query.OrderBy(f => EF.Property<object>(f, orderKey.ToString())).ThenBy(f => EF.Property<object>(f, thenByOrderKey.ToString())) :
+                        query.OrderByDescending(f => EF.Property<object>(f, orderKey.ToString())).ThenByDescending(f => EF.Property<object>(f, thenByOrderKey.ToString()));
+            }
+
+            return query.Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
-        public async Task<IEnumerable<TvShow>> GetAllTvShows(int pageNumber, int pageSize)
+        public async Task<TvShow?> AddTvShow(TvShow tvShow, List<int> actorsIDs)
         {
-            return await _context.TvShows.AsNoTracking().OrderBy(f => f.Name)
-                .Include(m => m.Producer).Include(m => m.Category)
-                .Include(m => m.Country).Include(x => x.ActorTvShows)
-                .ThenInclude(m => m.Actor)
-                .AsSplitQuery()
-                .ToPagedListAsync(pageNumber, pageSize);
-        }
-
-        public async Task<IEnumerable<TvShow>> GetAllTvShowsOrderedByKey(int pageNumber, int pageSize, Keys key)
-        {
-            return await _context.TvShows.AsNoTracking().OrderByDescending(f => EF.Property<object>(f, key.ToString()))
-                .Include(m => m.Producer).Include(m => m.Category)
-                .Include(m => m.Country).Include(x => x.ActorTvShows)
-                .ThenInclude(m => m.Actor)
-                .AsSplitQuery()
-                .ToPagedListAsync(pageNumber, pageSize);
-        }
-
-        public IQueryable<TvShow> GetFilteredTvShowsWithID(int id)
-        {
-            return _context.TvShows.AsNoTracking().Where(f => f.Id == id)
-                .OrderBy(f => f.Name).Include(m => m.Producer)
-                .Include(m => m.Category).Include(m => m.Country).Include(x => x.ActorTvShows)
-                .ThenInclude(m => m.Actor)
-                .AsSplitQuery();
-        }
-
-        public IQueryable<TvShow> GetFilteredTvShowsWithProducerID(int id)
-        {
-            return _context.TvShows.AsNoTracking().Where(f => f.ProducerId == id).OrderBy(f => f.Name)
-                .Include(m => m.Producer).Include(m => m.Category).Include(m => m.Country)
-                .Include(x => x.ActorTvShows).ThenInclude(m => m.Actor)
-                .AsSplitQuery();
-        }
-
-        public async Task<TvShow?> AddTvShow(TvShow data, List<int> actorsIDs)
-        {
-            await _context.TvShows.AddAsync(data);
-            await _context.SaveChangesAsync();
+            await _context.TvShows.AddAsync(tvShow);
 
             foreach (var i in actorsIDs)
             {
                 var result = new ActorTvShows()
                 {
-                    TvShowId = data.Id,
+                    TvShow = tvShow,
+                    TvShowId = tvShow.Id,
                     ActorId = i
                 };
+
                 await _context.ActorTvShows.AddAsync(result);
             }
 
-            await _context.SaveChangesAsync();
-
-            return data;
+            return tvShow;
         }
 
-        public async Task<TvShow?> UpdateTvShow(TvShow data, List<int> actorsIDs)
+        public async Task<TvShow?> UpdateTvShow(TvShow tvShow, List<int> actorsIDs)
         {
-            var tvShow = await _context.TvShows.FindAsync(data.Id);
-
-            tvShow.Name = data.Name;
-            tvShow.Description = data.Description;
-            tvShow.dbImage = data.dbImage;
-            tvShow.IsSeries = data.IsSeries;
-            tvShow.IsRamadan = data.IsRamadan;
-            tvShow.PartsNo = data.PartsNo;
-            tvShow.NoOfLikes = data.NoOfLikes;
-            tvShow.Year = data.Year;
-            tvShow.Month = data.Month;
-            tvShow.Type = data.Type;
-            tvShow.Language = data.Language;
-            tvShow.CountryId = data.CountryId;
-            tvShow.ProducerId = data.ProducerId;
-            tvShow.CategoryId = data.CategoryId;
-
-            await _context.SaveChangesAsync();
+            _context.TvShows.Update(tvShow);
 
             var existingActorTvShows = await _context.ActorTvShows.Where(af => af.TvShowId == tvShow.Id).ToListAsync();
 
             _context.ActorTvShows.RemoveRange(existingActorTvShows);
-            await _context.SaveChangesAsync();
 
             foreach (var i in actorsIDs)
             {
@@ -121,17 +80,11 @@ namespace DataAccessLayer.Repository
                     TvShowId = tvShow.Id,
                     ActorId = i
                 };
+
                 await _context.ActorTvShows.AddAsync(result);
             }
 
-            await _context.SaveChangesAsync();
-
-            return data;
-        }
-
-        public IEnumerable<TvShow> GetAllTvShowsForSelectList()
-        {
-            return _context.TvShows.AsNoTracking().OrderBy(x => x.Name);
+            return tvShow;
         }
     }
 }

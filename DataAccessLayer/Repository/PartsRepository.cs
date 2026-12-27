@@ -2,7 +2,6 @@
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using X.PagedList;
 
 namespace DataAccessLayer.Repository
 {
@@ -15,36 +14,31 @@ namespace DataAccessLayer.Repository
             _context = context;
         }
 
-        public async Task<IEnumerable<Part>> GetAllParts(int pageNumber, int pageSize)
+        public async Task<Part> GetPartWithAllDependencies(int id)
         {
-            return await _context.Parts.AsNoTracking().OrderBy(x => x.Name).Include(m => m.TvShow)
-                .ThenInclude(m => m.ActorTvShows).ThenInclude(m => m.Actor)
-                .AsSplitQuery()
-                .ToPagedListAsync(pageNumber, pageSize);
-        }
-
-        public IEnumerable<Part> GetAllParts()
-        {
-            return _context.Parts.AsNoTracking().Include(p => p.TvShow).ThenInclude(p => p.Producer)
+            return await _context.Parts.AsSplitQuery().Include(p => p.TvShow).ThenInclude(p => p.Producer)
                 .Include(p => p.TvShow).ThenInclude(p => p.Category)
                 .Include(p => p.TvShow).ThenInclude(p => p.Country)
                 .Include(p => p.TvShow).ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor)
-                .AsSplitQuery();
+                .AsSplitQuery().FirstOrDefaultAsync(p => p.Id == id);
         }
 
-        public IEnumerable<Part> GetAllPartsForSelectList()
+        public IEnumerable<Part> GetAllPartsWithAllDependencies(int pageNumber, int pageSize)
         {
-            return _context.Parts.AsNoTracking().OrderBy(x => x.Name);
+            return _context.Parts.AsNoTracking().AsSplitQuery()
+                .Include(p => p.TvShow).ThenInclude(p => p.Producer).Include(p => p.TvShow)
+                .ThenInclude(p => p.Category).Include(p => p.TvShow).ThenInclude(p => p.Country)
+                .Include(p => p.TvShow).ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor)
+                .Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
-        public IQueryable<Part> GetFilteredPartsWithTvShowId(int id)
+        public IQueryable<Part> GetFilteredPartsByTvShowIdWithAllDependencies(int id)
         {
-            return _context.Parts.Where(p => p.TvShowId == id)
+            return _context.Parts.AsNoTracking().AsSplitQuery().Where(p => p.TvShowId == id)
                 .Include(p => p.TvShow).ThenInclude(p => p.Producer)
                 .Include(p => p.TvShow).ThenInclude(p => p.Category)
                 .Include(p => p.TvShow).ThenInclude(p => p.Country)
-                .Include(p => p.TvShow).ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor)
-                .AsSplitQuery();
+                .Include(p => p.TvShow).ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor);
         }
     }
 }

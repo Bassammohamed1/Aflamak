@@ -1,8 +1,6 @@
 ﻿using BusinessLogicLayer.Services.Interfaces;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PresentationLayer.ViewModels;
-using System.Threading.Tasks;
 
 namespace PresentationLayer.Controllers
 {
@@ -30,7 +28,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _rolesService.CreateRole(data.Name);
 
-                if (result.Success)
+                if (result.Succeeded)
                     return RedirectToAction("Index");
                 else
                 {

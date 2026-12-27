@@ -5,15 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PresentationLayer.ViewModels;
 using System.Security.Claims;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class EpisodesController : Controller
     {
-        private void CreatePartsSelectList()
+        private async Task CreatePartsSelectList()
         {
-            var parts = _episodesService.GetAllPartsForSelectList();
+            var parts = await _partsService.GetAllPartsForSelectList();
 
             SelectList List = new SelectList(parts, "Id", "Name");
 
@@ -21,18 +22,20 @@ namespace PresentationLayer.Controllers
         }
 
         private readonly IEpisodesService _episodesService;
+        private readonly IPartsService _partsService;
 
-        public EpisodesController(IEpisodesService episodesService)
+        public EpisodesController(IEpisodesService episodesService, IPartsService partsService)
         {
             _episodesService = episodesService;
+            _partsService = partsService;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Episode> result = await _episodesService.GetAllEpisodes(pageNumber, pageSize);
+            IEnumerable<Episode> result = _episodesService.GetAllEpisodes(pageNumber, pageSize).ToPagedList();
 
             return View(result);
         }
@@ -50,8 +53,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _episodesService.AddEpisode(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -59,17 +61,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _episodesService.GetEpisodeByID(Id);
+            var episode = await _episodesService.GetEpisodeByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return episode is not null ? View(episode) : NotFound();
         }
 
         [HttpPost]
@@ -80,8 +79,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _episodesService.UpdateEpisode(data);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -89,17 +87,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _episodesService.GetEpisodeByID(Id);
+            var episode = await _episodesService.GetEpisodeByID(id);
 
-            if (data == null)
-                return NotFound();
-
-            return View(data);
+            return episode is not null ? View(episode) : NotFound();
         }
 
         [HttpPost]
@@ -108,14 +103,13 @@ namespace PresentationLayer.Controllers
         {
             var result = await _episodesService.DeleteEpisode(data);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(data);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
         }
 
         [AllowAnonymous]
-        public IActionResult Recent(int page = 1)
+        public async Task<IActionResult> Recent(int page = 1)
         {
-            var data = _episodesService.GetRecentEpisodes(page);
+            var data = await _episodesService.GetRecentEpisodes(page, null);
 
             var viewModel = new EpisodeVM
             {
@@ -128,14 +122,11 @@ namespace PresentationLayer.Controllers
         }
 
         [AllowAnonymous]
-        public IActionResult LoadMoreEpisodes(int page)
+        public async Task<IActionResult> LoadMoreEpisodes(int page)
         {
-            var data = _episodesService.LoadMoreEpisodes(page);
+            var data = await _episodesService.LoadMoreEpisodes(page);
 
-            var viewModel = new EpisodeVM
-            {
-                Episodes = data.Episodes
-            };
+            var viewModel = new EpisodeVM { Episodes = data.Episodes };
 
             return PartialView("_Recent", viewModel);
         }
@@ -143,26 +134,25 @@ namespace PresentationLayer.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null || id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (User.Identity.IsAuthenticated)
+            var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var result = await _episodesService.EpisodeDetails(id, userID);
+
+            var episodeVM = new EpisodeDetailsVM
             {
-                var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Episode = result.Episode,
+                Episodes = result.Episodes,
+                HasUserLiked = result.HasUserLiked,
+                HasUserDisliked = result.HasUserDisliked
+            };
 
-                var result = await _episodesService.EpisodeDetails(id, true, userID);
-
-                return result is not null ? View(result) : NotFound();
-            }
-            else
-            {
-                var result = await _episodesService.EpisodeDetails(id, false, null);
-
-                return result is not null ? View(result) : NotFound();
-            }
+            return result is not null ? View(episodeVM) : NotFound();
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> LikeEpisode(int episodeId)
         {
             var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -177,11 +167,10 @@ namespace PresentationLayer.Controllers
                 HasUserDisliked = data.HasUserDisliked
             };
 
-
             return View("Details", viewModel);
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> DisLikeEpisode(int episodeId)
         {
             var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);

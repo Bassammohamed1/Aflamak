@@ -121,10 +121,10 @@
                         @item.Country.Name
                     </td>
                     <td scope="row">
-                        <a asp-controller="Films" asp-action="Update" asp-route-Id="@item.Id" class="btn btn-sm btn-success">
+                        <a asp-controller="Films" asp-action="Update" asp-route-id="@item.Id" class="btn btn-sm btn-success">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        <a asp-controller="Films" asp-action="Delete" asp-route-Id="@item.Id" class="btn btn-sm btn-danger">
+                        <a asp-controller="Films" asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">
                             <i class="bi bi-trash3"></i>
                         </a>
                     </td>
@@ -152,11 +152,11 @@
 
 @section scripts {
     <script>
-        $(document).ready(function () {
-            $('.sort-option').click(function (e) {
-                e.preventDefault();
-                var sortLikes = $(this).data('sort-likes');
-                var sortDate = $(this).data('sort-date');
+        document.querySelectorAll('.sort-option').forEach(function (sortOption) {
+            sortOption.addEventListener('click', function (event = new Event('click')) {
+                event.preventDefault();
+                var sortLikes = sortOption.getAttribute('data-sort-likes') === 'true';
+                var sortDate = sortOption.getAttribute('data-sort-date') === 'true';
 
                 var url = '@Url.Action("Index", "Films")';
                 url += '?page=1'; 

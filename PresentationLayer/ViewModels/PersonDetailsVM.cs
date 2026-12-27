@@ -1,4 +1,4 @@
-﻿using BusinessLogicLayer.Helpers;
+﻿using BusinessLogicLayer.DTOs;
 
 namespace PresentationLayer.ViewModels
 {

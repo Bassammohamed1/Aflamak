@@ -17,17 +17,24 @@ namespace PresentationLayer.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var users = _usersService.AllUsers();
+            var users = (await _usersService.AllUsers())
+                .Select(u => new UsersVM
+                {
+                    Id = u.Id,
+                    Email = u.Email,
+                    UserName = u.UserName,
+                    Roles = u.Roles
+                });
 
             return View(users);
         }
 
-        public async Task<IActionResult> ManageRoles(string userId)
+        public async Task<IActionResult> ManageRoles(string userID)
         {
-            if (userId == null)
-                return NotFound("Invalid userID");
+            if (string.IsNullOrEmpty(userID))
+                return NotFound("User ID can't be empty.");
 
-            var result = await _usersService.GetAllRolesWithUserSelectedRoles(userId);
+            var result = await _usersService.GetAllRolesWithUserSelectedRoles(userID);
 
             var viewModel = new UserRolesVM()
             {
@@ -56,7 +63,7 @@ namespace PresentationLayer.Controllers
 
             var result = await _usersService.ManageRoles(dto);
 
-            return result.Success ? RedirectToAction(nameof(Index)) : View(data);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
 
         }
     }

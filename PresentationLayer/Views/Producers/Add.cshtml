@@ -29,7 +29,7 @@
         </div>
         <button type="submit" class="btn btn-primary">حفظ</button>
         <a asp-action="Index" asp-controller="Producers" class="btn btn-secondary">
-           العوده الي قائمة المخرجين
+            العوده الي قائمة المخرجين
         </a>
     </div>
 </form>
@@ -37,8 +37,16 @@
     <partial name="_ValidationScriptsPartial" />
 }
 <script>
-    document.getElementById('fileInput').addEventListener('change', function (event) {
-        const fileName = event.target.files[0] ? event.target.files[0].name : 'لم يتم اختيار ملف';
-        document.querySelector('.file-name').textContent = fileName;
-    });
+    const fileInput = document.getElementById('fileInput');
+
+    if (fileInput instanceof HTMLInputElement) {
+        fileInput.addEventListener('change', function () {
+            const fileName = fileInput.files?.[0]?.name ?? 'لم يتم اختيار ملف';
+            const fileNameElement = document.querySelector('.file-name');
+
+            if (fileNameElement) {
+                fileNameElement.textContent = fileName;
+            }
+        });
+    }
 </script>

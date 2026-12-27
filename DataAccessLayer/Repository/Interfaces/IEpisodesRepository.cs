@@ -4,8 +4,8 @@ namespace DataAccessLayer.Repository.Interfaces
 {
     public interface IEpisodesRepository : IRepository<Episode>
     {
-        Task<IEnumerable<Episode>> GetAllEpisodes(int pageNumber, int pageSize);
-        IEnumerable<Episode> GetAllEpisodes();
-        IQueryable<Episode> GetFilteredEpisodesWithPartId(int id);
+        Task<Episode> GetEpisodeWithAllDependencies(int id);
+        IEnumerable<Episode> GetAllEpisodesWithAllDependencies(int pageNumber, int pageSize);
+        IQueryable<Episode> GetFilteredEpisodesByPartIdWithAllDependencies(int id);
     }
 }

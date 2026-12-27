@@ -1201,13 +1201,13 @@ setDocument = Sizzle.setDocument = function( node ) {
 	// Check if getElementById returns elements by name
 	// The broken getElementById methods don't pick up programmatically-set names,
 	// so use a roundabout getElementsByName test
-	support.getById = assert( function( el ) {
+	support.Get = assert( function( el ) {
 		docElem.appendChild( el ).id = expando;
 		return !document.getElementsByName || !document.getElementsByName( expando ).length;
 	} );
 
 	// ID filter and find
-	if ( support.getById ) {
+	if ( support.Get ) {
 		Expr.filter[ "ID" ] = function( id ) {
 			var attrId = id.replace( runescape, funescape );
 			return function( elem ) {
@@ -9185,7 +9185,7 @@ function ajaxHandleResponses( s, jqXHR, responses ) {
 /* Chain conversions given the request and the original response
  * Also sets the responseXXX fields on the jqXHR instance
  */
-function ajaxConvert( s, response, jqXHR, isSuccess ) {
+function ajaxConvert( s, response, jqXHR, isSucceeded ) {
 	var conv2, current, conv, tmp, prev,
 		converters = {},
 
@@ -9209,7 +9209,7 @@ function ajaxConvert( s, response, jqXHR, isSuccess ) {
 		}
 
 		// Apply the dataFilter if provided
-		if ( !prev && isSuccess && s.dataFilter ) {
+		if ( !prev && isSucceeded && s.dataFilter ) {
 			response = s.dataFilter( response, s.dataType );
 		}
 
@@ -9702,7 +9702,7 @@ jQuery.extend( {
 
 		// Callback for when everything is done
 		function done( status, nativeStatusText, responses, headers ) {
-			var isSuccess, success, error, response, modified,
+			var isSucceeded, success, error, response, modified,
 				statusText = nativeStatusText;
 
 			// Ignore repeat invocations
@@ -9728,7 +9728,7 @@ jQuery.extend( {
 			jqXHR.readyState = status > 0 ? 4 : 0;
 
 			// Determine if successful
-			isSuccess = status >= 200 && status < 300 || status === 304;
+			isSucceeded = status >= 200 && status < 300 || status === 304;
 
 			// Get response data
 			if ( responses ) {
@@ -9736,17 +9736,17 @@ jQuery.extend( {
 			}
 
 			// Use a noop converter for missing script but not if jsonp
-			if ( !isSuccess &&
+			if ( !isSucceeded &&
 				jQuery.inArray( "script", s.dataTypes ) > -1 &&
 				jQuery.inArray( "json", s.dataTypes ) < 0 ) {
 				s.converters[ "text script" ] = function() {};
 			}
 
 			// Convert no matter what (that way responseXXX fields are always set)
-			response = ajaxConvert( s, response, jqXHR, isSuccess );
+			response = ajaxConvert( s, response, jqXHR, isSucceeded );
 
 			// If successful, handle type chaining
-			if ( isSuccess ) {
+			if ( isSucceeded ) {
 
 				// Set the If-Modified-Since and/or If-None-Match header, if in ifModified mode.
 				if ( s.ifModified ) {
@@ -9773,7 +9773,7 @@ jQuery.extend( {
 					statusText = response.state;
 					success = response.data;
 					error = response.error;
-					isSuccess = !error;
+					isSucceeded = !error;
 				}
 			} else {
 
@@ -9791,8 +9791,8 @@ jQuery.extend( {
 			jqXHR.status = status;
 			jqXHR.statusText = ( nativeStatusText || statusText ) + "";
 
-			// Success/Error
-			if ( isSuccess ) {
+			// Succeeded/Error
+			if ( isSucceeded ) {
 				deferred.resolveWith( callbackContext, [ success, statusText, jqXHR ] );
 			} else {
 				deferred.rejectWith( callbackContext, [ jqXHR, statusText, error ] );
@@ -9803,8 +9803,8 @@ jQuery.extend( {
 			statusCode = undefined;
 
 			if ( fireGlobals ) {
-				globalEventContext.trigger( isSuccess ? "ajaxSuccess" : "ajaxError",
-					[ jqXHR, s, isSuccess ? success : error ] );
+				globalEventContext.trigger( isSucceeded ? "ajaxSucceeded" : "ajaxError",
+					[ jqXHR, s, isSucceeded ? success : error ] );
 			}
 
 			// Complete
@@ -9970,7 +9970,7 @@ jQuery.ajaxSettings.xhr = function() {
 	} catch ( e ) {}
 };
 
-var xhrSuccessStatus = {
+var xhrSucceededStatus = {
 
 		// File protocol always yields status code 0, assume 200
 		0: 200,
@@ -10055,7 +10055,7 @@ jQuery.ajaxTransport( function( options ) {
 								}
 							} else {
 								complete(
-									xhrSuccessStatus[ xhr.status ] || xhr.status,
+									xhrSucceededStatus[ xhr.status ] || xhr.status,
 									xhr.statusText,
 
 									// Support: IE <=9 only
@@ -10697,7 +10697,7 @@ jQuery.each( [
 	"ajaxStop",
 	"ajaxComplete",
 	"ajaxError",
-	"ajaxSuccess",
+	"ajaxSucceeded",
 	"ajaxSend"
 ], function( _i, type ) {
 	jQuery.fn[ type ] = function( fn ) {

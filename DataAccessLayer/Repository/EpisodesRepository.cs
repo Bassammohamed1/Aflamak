@@ -2,7 +2,6 @@
 using DataAccessLayer.Models;
 using DataAccessLayer.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using X.PagedList;
 
 namespace DataAccessLayer.Repository
 {
@@ -15,36 +14,37 @@ namespace DataAccessLayer.Repository
             _context = context;
         }
 
-        public async Task<IEnumerable<Episode>> GetAllEpisodes(int pageNumber, int pageSize)
+        public async Task<Episode> GetEpisodeWithAllDependencies(int id)
         {
-            return await _context.Episodes.AsNoTracking().OrderBy(x => x.Part.Name)
-                .Include(m => m.Part).ThenInclude(m => m.TvShow)
-                .ThenInclude(m => m.ActorTvShows).ThenInclude(m => m.Actor)
-                .AsSplitQuery()
-                .ToPagedListAsync(pageNumber, pageSize);
+            return await _context.Episodes.AsSplitQuery().Include(e => e.Part)
+              .ThenInclude(p => p.TvShow).ThenInclude(t => t.Producer)
+              .Include(e => e.Part).ThenInclude(p => p.TvShow)
+              .ThenInclude(p => p.Category).Include(e => e.Part)
+              .ThenInclude(p => p.TvShow).ThenInclude(p => p.Country)
+              .Include(e => e.Part).ThenInclude(p => p.TvShow)
+              .ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor).FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public IEnumerable<Episode> GetAllEpisodes()
+        public IEnumerable<Episode> GetAllEpisodesWithAllDependencies(int pageNumber, int pageSize)
         {
-            return _context.Episodes.AsNoTracking().Include(e => e.Part)
+            return _context.Episodes.AsNoTracking().AsSplitQuery().Include(e => e.Part)
                 .ThenInclude(p => p.TvShow).ThenInclude(t => t.Producer)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow)
                 .ThenInclude(p => p.Category).Include(e => e.Part)
                 .ThenInclude(p => p.TvShow).ThenInclude(p => p.Country)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow)
                 .ThenInclude(p => p.ActorTvShows).ThenInclude(p => p.Actor)
-                .AsSplitQuery();
+                .Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
-        public IQueryable<Episode> GetFilteredEpisodesWithPartId(int id)
+        public IQueryable<Episode> GetFilteredEpisodesByPartIdWithAllDependencies(int id)
         {
-            return _context.Episodes.AsNoTracking().Where(e => e.PartId == id)
+            return _context.Episodes.AsNoTracking().AsSplitQuery().Where(e => e.PartId == id)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow).ThenInclude(t => t.Producer)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow).ThenInclude(p => p.Category)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow).ThenInclude(p => p.Country)
                 .Include(e => e.Part).ThenInclude(p => p.TvShow).ThenInclude(p => p.ActorTvShows)
-                .ThenInclude(p => p.Actor)
-                .AsSplitQuery();
+                .ThenInclude(p => p.Actor);
         }
     }
 }

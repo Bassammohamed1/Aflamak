@@ -1,4 +1,5 @@
 ﻿using BusinessLogicLayer.DTOs;
+using BusinessLogicLayer.Services;
 using BusinessLogicLayer.Services.Interfaces;
 using DataAccessLayer.Enums;
 using DataAccessLayer.Models;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PresentationLayer.ViewModels;
 using System.Security.Claims;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -27,15 +29,10 @@ namespace PresentationLayer.Controllers
         {
             var allNeededData = await _tvShowsService.GetTvShowDataForSelectLists();
 
-            var actors = allNeededData.Actors;
-            var producers = allNeededData.Producers;
-            var categories = allNeededData.Categories;
-            var countries = allNeededData.Countries;
-
-            actors = actors.OrderBy(x => x.Name).ToList();
-            producers = producers.OrderBy(x => x.Name).ToList();
-            categories = categories.OrderBy(x => x.Name).ToList();
-            countries = countries.OrderBy(x => x.Name).ToList();
+            var actors = allNeededData.Actors.OrderBy(x => x.Name).ToList();
+            var producers = allNeededData.Producers.OrderBy(x => x.Name).ToList();
+            var categories = allNeededData.Categories.OrderBy(x => x.Name).ToList();
+            var countries = allNeededData.Countries.OrderBy(x => x.Name).ToList();
 
             SelectList actorsList = new SelectList(actors, "Id", "Name");
             SelectList producersList = new SelectList(producers, "Id", "Name");
@@ -48,70 +45,82 @@ namespace PresentationLayer.Controllers
             ViewBag.MyBag4 = countriesList;
         }
 
-        public async Task<IActionResult> Index(int? page, bool sortLikes = false, bool sortDate = false)
+        private void CreateLanguagesAndDatesSelecLists()
+        {
+            var enumValues = Enum.GetValues(typeof(Languages))
+             .Cast<Languages>().Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
+
+            SelectList enumSelectList = new SelectList(enumValues, "Id", "Name");
+
+            ViewBag.MyBag5 = enumSelectList;
+
+            List<int> datesList = Enumerable.Range(1950, DateTime.Now.Year - 1950).ToList();
+
+            var dates = datesList.OrderByDescending(x => x)
+                .Select(n => new { Value = n, Text = n.ToString() }).ToList();
+
+            ViewBag.MyBag6 = dates;
+        }
+
+        public async Task<IActionResult> Index(int? page, bool sortLikes = false, bool sortDate = false, bool sortLang = false)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
             IEnumerable<TvShow> result;
 
-            if (!sortDate && !sortLikes)
-            {
-                result = await _tvShowsService.GetAllTvShows(pageNumber, pageSize);
-            }
-            else if (sortLikes && !sortDate)
-            {
-                result = await _tvShowsService.GetAllTvShowsOrderedByKey(pageNumber, pageSize, Keys.NoOfLikes);
-            }
+            if (sortDate && !sortLikes && !sortLang)
+                result = _tvShowsService.GetTvShows(pageNumber, pageSize, null, Keys.Year, null);
+
+            else if (sortLikes && !sortDate && !sortLang)
+                result = _tvShowsService.GetTvShows(pageNumber, pageSize, null, Keys.NoOfLikes, null);
+
+            else if (sortLang && !sortLikes && !sortDate)
+                result = _tvShowsService.GetTvShows(pageNumber, pageSize, null, Keys.Language, null);
+
             else
-            {
-                result = await _tvShowsService.GetAllTvShowsOrderedByKey(pageNumber, pageSize, Keys.Year);
-            }
+                result = _tvShowsService.GetTvShows(pageNumber, pageSize, null, null, null);
 
             ViewBag.SortLikes = sortLikes;
             ViewBag.SortDate = sortDate;
-            ViewBag.SortLanguage = sortDate;
 
-            return View(result);
+            return View(result.ToPagedList());
         }
 
         public async Task<IActionResult> Add()
         {
-            await this.CreateNeededSelectLists();
+            await CreateNeededSelectLists();
 
             return View();
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public async Task<IActionResult> Add(TvShowDTO TvShow)
+        public async Task<IActionResult> Add(TvShowDTO tvShow)
         {
             if (ModelState.IsValid)
             {
-                var result = await _tvShowsService.AddTvShow(TvShow);
+                var result = await _tvShowsService.AddTvShow(tvShow);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(TvShow);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(tvShow);
             }
             else
             {
-                return View(TvShow);
+                return View(tvShow);
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var tvShow = await _tvShowsService.GetTvShowByID(Id);
+            var tvShow = await _tvShowsService.GetTvShowByID(id);
 
-            int languageId = tvShow.Language.Value;
-            Languages languageEnum = (Languages)languageId;
+            var languageEnum = (Languages)tvShow.Language.Value;
 
-            int typeId = tvShow.Type.Value;
-            ItemType typeEnum = (ItemType)typeId;
+            var typeEnum = (ItemType)tvShow.Type.Value;
 
-            if (tvShow == null)
+            if (tvShow is null)
                 return NotFound();
 
             var result = new TvShowViewModel()
@@ -134,120 +143,82 @@ namespace PresentationLayer.Controllers
                 ActorsId = tvShow.ActorTvShows.Select(a => a.ActorId).ToList()
             };
 
-            await this.CreateNeededSelectLists();
+            await CreateNeededSelectLists();
 
             return View(result);
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public async Task<IActionResult> Update(TvShowDTO TvShow)
+        public async Task<IActionResult> Update(TvShowDTO tvShow)
         {
             if (ModelState.IsValid)
             {
-                var result = await _tvShowsService.UpdateTvShow(TvShow);
+                var result = await _tvShowsService.UpdateTvShow(tvShow);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(TvShow);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(tvShow);
             }
             else
             {
-                return View(TvShow);
+                return View(tvShow);
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (Id == null || Id == 0)
-                return NotFound();
+            var movie = await _tvShowsService.GetTvShowByID(id);
 
-            var tvShow = await _tvShowsService.GetTvShowByID(Id);
-
-            if (tvShow == null)
-                return NotFound();
-
-            return View(tvShow);
+            return movie is not null ? View(movie) : NotFound();
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public IActionResult Delete(TvShow TvShow)
+        public async Task<IActionResult> Delete(TvShow tvShow)
         {
-            var result = _tvShowsService.DeleteTvShow(TvShow);
+            var result = await _tvShowsService.DeleteTvShow(tvShow);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(TvShow);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(tvShow);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null || id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (User.Identity.IsAuthenticated)
+            var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var tvShow = await _tvShowsService.TvShowDetails(id, userID);
+
+            var data = new TvShowDetailsVM()
             {
-                var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                TvShow = tvShow.TvShow,
+                TvShowParts = tvShow.TvShowParts,
+                HasUserDisliked = tvShow.HasUserDisliked,
+                HasUserLiked = tvShow.HasUserLiked,
+                RelatedTvShows = tvShow.RelatedTvShows
+            };
 
-                var TvShow = await _tvShowsService.TvShowDetails(id, true, userID);
-
-                var data = new TvShowDetailsVM()
-                {
-                    TvShow = TvShow.TvShow,
-                    HasUserDisliked = TvShow.HasUserDisliked,
-                    HasUserLiked = TvShow.HasUserLiked,
-                    RelatedTvShows = TvShow.RelatedTvShows
-                };
-
-                return View(data);
-            }
-            else
-            {
-                var TvShow = await _tvShowsService.TvShowDetails(id, false, null);
-
-                var data = new TvShowDetailsVM()
-                {
-                    TvShow = TvShow.TvShow,
-                    TvShowParts = TvShow.TvShowParts,
-                    HasUserDisliked = TvShow.HasUserDisliked,
-                    HasUserLiked = TvShow.HasUserLiked,
-                    RelatedTvShows = TvShow.RelatedTvShows
-                };
-
-                return View(data);
-            }
+            return View(data);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> TvShowsList(int page = 1, bool isArabic = false, bool isRamadan = false)
         {
             int pageSize = 9;
-            bool flag = false;
-            List<TvShow> TvShows = new List<TvShow>();
+            bool flag = isArabic || isRamadan;
 
-            if (isArabic && !isRamadan)
-            {
-                TvShows = _tvShowsService.GetTvShows(null, Languages.عربي, ItemType.مسلسل, false).ToList();
-                flag = true;
-            }
-            else if (isRamadan && !isArabic)
-            {
-                TvShows = _tvShowsService.GetTvShows(null, Languages.عربي, ItemType.مسلسل, true).ToList();
-                flag = true;
-            }
-            else
-            {
-                TvShows = _tvShowsService.GetTvShows(null, null, ItemType.مسلسل, false).ToList();
-            }
+            var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, null, null, isArabic ? 1 : null, null, isRamadan);
 
-            int totalItems = TvShows.Count;
+            int totalItems = filteredTvShows.Count();
             int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
-            var pagedItems = TvShows.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
             var viewModel = new TvShowVM
             {
-                TvShows = pagedItems,
+                TvShows = filteredTvShows.ToList(),
                 CurrentPage = page,
                 TotalPages = totalPages,
                 FromHome = flag,
@@ -255,56 +226,23 @@ namespace PresentationLayer.Controllers
                 Ramadan = isRamadan
             };
 
-            var enumValues = Enum.GetValues(typeof(Languages))
-                .Cast<Languages>().Select(e => new { Id = (int)e, Name = e.ToString() }).ToList();
-
-            SelectList enumSelectList = new SelectList(enumValues, "Id", "Name");
-            ViewBag.MyBag5 = enumSelectList;
-
-            await this.CreateNeededSelectLists();
-
-            List<int> datesList = new List<int>();
-
-            for (int i = 1950; i <= DateTime.Now.Year; i++)
-            {
-                datesList.Add(i);
-            }
-
-            var dates = datesList.OrderByDescending(x => x)
-                .Select(n => new { Value = n, Text = n.ToString() }).ToList();
-
-            ViewBag.MyBag6 = dates;
+            await CreateNeededSelectLists();
+            CreateLanguagesAndDatesSelecLists();
 
             return View(viewModel);
         }
 
         [AllowAnonymous]
-        public IActionResult LoadMoreTvShows(int page, string genre, string country, int? language, int? year, bool fromHome = false, bool isArabic = false, bool isRamadan = false)
+        public async Task<IActionResult> LoadMoreTvShows(int page, string genre, string country, int? language, int? year, bool isArabic = false, bool isRamadan = false)
         {
             int pageSize = 9;
-            bool flag = false;
-            List<TvShow> combinedItems = new List<TvShow>();
+            bool flag = isArabic || isRamadan;
 
-            if (isArabic && !isRamadan)
-            {
-                combinedItems = _tvShowsService.GetFilteredTvShows(genre, country, language, year, true, false).ToList();
-                flag = true;
-            }
-            else if (isRamadan && !isArabic)
-            {
-                combinedItems = _tvShowsService.GetFilteredTvShows(genre, country, language, year, false, true).ToList();
-                flag = true;
-            }
-            else
-            {
-                combinedItems = _tvShowsService.GetFilteredTvShows(genre, country, language, year).ToList();
-            }
-
-            var pagedItems = combinedItems.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            var filteredTvShows = await _tvShowsService.GetFilteredTvShows(page, pageSize, genre, country, isArabic ? 1 : language, year, isRamadan);
 
             var viewModel = new TvShowVM()
             {
-                TvShows = pagedItems,
+                TvShows = filteredTvShows,
                 FromHome = flag,
                 Arabic = isArabic,
                 Ramadan = isRamadan
@@ -313,17 +251,18 @@ namespace PresentationLayer.Controllers
             return PartialView("_TvShowsItems", viewModel);
         }
 
-        [AllowAnonymous]
-        public async Task<IActionResult> LikeTvShow(int TvShowId)
+        [Authorize(Roles = "User")]
+        public async Task<IActionResult> LikeTvShow(int tvShowId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var result = await _tvShowsService.LikeTvShow(TvShowId, userId);
+            var result = await _tvShowsService.LikeTvShow(tvShowId, userId);
 
             var viewModel = new TvShowDetailsVM()
             {
                 TvShow = result.TvShow,
                 RelatedTvShows = result.RelatedTvShows,
+                TvShowParts = result.TvShowParts,
                 HasUserLiked = result.HasUserLiked,
                 HasUserDisliked = result.HasUserDisliked
             };
@@ -331,17 +270,18 @@ namespace PresentationLayer.Controllers
             return View("Details", viewModel);
         }
 
-        [AllowAnonymous]
-        public async Task<IActionResult> DislikeTvShow(int TvShowId)
+        [Authorize(Roles = "User")]
+        public async Task<IActionResult> DislikeTvShow(int tvShowId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var result = await _tvShowsService.DisLikeTvShow(TvShowId, userId);
+            var result = await _tvShowsService.DisLikeTvShow(tvShowId, userId);
 
             var viewModel = new TvShowDetailsVM()
             {
                 TvShow = result.TvShow,
                 RelatedTvShows = result.RelatedTvShows,
+                TvShowParts = result.TvShowParts,
                 HasUserLiked = result.HasUserLiked,
                 HasUserDisliked = result.HasUserDisliked
             };

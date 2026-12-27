@@ -3,6 +3,7 @@ using DataAccessLayer.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PresentationLayer.ViewModels;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -16,12 +17,12 @@ namespace PresentationLayer.Controllers
             _producersService = producersService;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Producer> result =await _producersService.GetAllProducers(pageNumber, pageSize);
+            IEnumerable<Producer> result = _producersService.GetAllProducers(pageNumber, pageSize).ToPagedList();
 
             return View(result);
         }
@@ -39,8 +40,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _producersService.AddProducer(producer);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(producer);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(producer);
             }
             else
             {
@@ -48,17 +48,14 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var producer = await _producersService.GetProducerByID(Id);
+            var producer = await _producersService.GetProducerByID(id);
 
-            if (producer == null)
-                return NotFound();
-
-            return View(producer);
+            return producer is not null ? View(producer) : NotFound();
         }
 
         [HttpPost]
@@ -69,8 +66,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _producersService.UpdateProducer(producer);
 
-                return result.Success ? RedirectToAction(nameof(Index)) :
-                    View(producer);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(producer);
             }
             else
             {
@@ -78,34 +74,30 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var producer = await _producersService.GetProducerByID(Id);
+            var producer = await _producersService.GetProducerByID(id);
 
-            if (producer == null)
-                return NotFound();
-
-            return View(producer);
+            return producer is not null ? View(producer) : NotFound();
         }
 
         [HttpPost]
         [AutoValidateAntiforgeryToken]
-        public IActionResult Delete(Producer producer)
+        public async Task<IActionResult> Delete(Producer producer)
         {
-            var result = _producersService.DeleteProducer(producer);
+            var result = await _producersService.DeleteProducer(producer);
 
-            return result.Success ? RedirectToAction(nameof(Index)) :
-                View(producer);
+            return result.Succeeded ? RedirectToAction(nameof(Index)) : View(producer);
         }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
             var producer = await _producersService.ProducerDetails(id);
 

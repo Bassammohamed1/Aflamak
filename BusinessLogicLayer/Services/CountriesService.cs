@@ -16,51 +16,42 @@ namespace BusinessLogicLayer.Services
 
         public async Task<Country> GetCountryByID(int id)
         {
-            return await _unitOfWork.Countries.GetById(id);
+            return await _unitOfWork.Countries.Get(id);
         }
 
-        public async Task<IEnumerable<Country>> GetAllCountries(int pageNumber, int pageSize)
+        public IEnumerable<Country> GetAllCountries(int pageNumber, int pageSize)
         {
-            return await _unitOfWork.Countries.GetAll(pageNumber, pageSize);
+            return _unitOfWork.Countries.GetAll(pageNumber, pageSize);
         }
 
         public async Task<Result> AddCountry(Country country)
         {
-            var result = await _unitOfWork.Countries.Add(country);
-            await _unitOfWork.SaveChanges();
+            var addedCountry = await _unitOfWork.Countries.Add(country);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while adding."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return addedCountry is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while adding." };
         }
 
         public async Task<Result> UpdateCountry(Country country)
         {
-            var result = _unitOfWork.Countries.Update(country);
-            await _unitOfWork.SaveChanges();
+            var updatedCountry = _unitOfWork.Countries.Update(country);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while updating."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return updatedCountry is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while updating." };
         }
 
         public async Task<Result> DeleteCountry(Country country)
         {
-            var result = _unitOfWork.Countries.Delete(country);
-            await _unitOfWork.SaveChanges();
+            var deletedCountry = _unitOfWork.Countries.Delete(country);
 
-            return result is not null ? new Result() { Success = true } :
-                 new Result()
-                 {
-                     Success = false,
-                     Error = "An error ouccered while deleting."
-                 };
+            var result = await _unitOfWork.Commit();
+
+            return deletedCountry is not null && result > 0 ? new Result() { Succeeded = true }
+            : new Result() { Succeeded = false, Error = "An error ouccered while deleting." };
         }
     }
 }

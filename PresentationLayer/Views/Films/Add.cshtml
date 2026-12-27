@@ -116,12 +116,21 @@
         </a>
     </div>
 </form>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+
 <script>
-    document.getElementById('fileInput').addEventListener('change', function (event) {
-        const fileName = event.target.files[0] ? event.target.files[0].name : 'لم يتم اختيار ملف';
-        document.querySelector('.file-name').textContent = fileName;
-    });
+    (function () {
+        const fileInput = document.getElementById('fileInput');
+        const fileNameLabel = document.querySelector('.file-name');
+
+        if (fileInput instanceof HTMLInputElement && fileNameLabel) {
+            fileInput.addEventListener('change', function () {
+                const fileName = fileInput.files?.[0]?.name ?? 'لم يتم اختيار ملف';
+                fileNameLabel.textContent = fileName;
+            });
+        }
+    })();
 </script>

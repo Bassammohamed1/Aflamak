@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PresentationLayer.ViewModels;
 using System.Security.Claims;
+using X.PagedList.Extensions;
 
 namespace PresentationLayer.Controllers
 {
@@ -12,27 +13,29 @@ namespace PresentationLayer.Controllers
     public class PartsController : Controller
     {
         private readonly IPartsService _partsService;
+        private readonly ITvShowsService _tvShowsService;
 
-        public PartsController(IPartsService partsService)
+        public PartsController(ITvShowsService tvShowsService, IPartsService partsService)
         {
+            _tvShowsService = tvShowsService;
             _partsService = partsService;
         }
 
-        public void CreateTvShowsSelectList()
+        public async Task CreateTvShowsSelectList()
         {
-            var tvShows = _partsService.GetAllTvShowsForSelectList();
+            var tvShows = await _tvShowsService.GetAllTvShowsForSelectList();
 
             SelectList List = new SelectList(tvShows, "Id", "Name");
 
             ViewBag.MyBag1 = List;
         }
 
-        public async Task<IActionResult> Index(int? page)
+        public IActionResult Index(int? page)
         {
             int pageSize = 10;
             int pageNumber = page ?? 1;
 
-            IEnumerable<Part> result = await _partsService.GetAllParts(pageNumber, pageSize);
+            IEnumerable<Part> result = _partsService.GetAllParts(pageNumber, pageSize).ToPagedList();
 
             return View(result);
         }
@@ -51,8 +54,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _partsService.AddPart(data);
 
-                return result.Success ? RedirectToAction(nameof(Index))
-                    : View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -60,18 +62,18 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Update(int Id)
+        public async Task<IActionResult> Update(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _partsService.GetPartByID(Id);
+            var part = await _partsService.GetPartByID(id);
 
-            if (data == null)
+            if (part is null)
                 return NotFound();
 
             CreateTvShowsSelectList();
-            return View(data);
+            return View(part);
         }
 
         [HttpPost]
@@ -82,8 +84,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _partsService.UpdatePart(data);
 
-                return result.Success ? RedirectToAction(nameof(Index))
-                    : View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -91,18 +92,18 @@ namespace PresentationLayer.Controllers
             }
         }
 
-        public async Task<IActionResult> Delete(int Id)
+        public async Task<IActionResult> Delete(int id)
         {
-            if (Id == null || Id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            var data = await _partsService.GetPartByID(Id);
+            var part = await _partsService.GetPartByID(id);
 
-            if (data == null)
+            if (part is null)
                 return NotFound();
 
             CreateTvShowsSelectList();
-            return View(data);
+            return View(part);
         }
 
         [HttpPost]
@@ -113,8 +114,7 @@ namespace PresentationLayer.Controllers
             {
                 var result = await _partsService.DeletePart(data);
 
-                return result.Success ? RedirectToAction(nameof(Index))
-                    : View(data);
+                return result.Succeeded ? RedirectToAction(nameof(Index)) : View(data);
             }
             else
             {
@@ -125,44 +125,26 @@ namespace PresentationLayer.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null || id == 0)
-                return NotFound();
+            if (id <= 0)
+                return BadRequest("ID must be greater than zero.");
 
-            if (User.Identity.IsAuthenticated)
+            var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var result = await _partsService.PartDetails(id, userID);
+
+            var viewModel = new PartDetailsVM()
             {
-                var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Part = result.Part,
+                Parts = result.Parts,
+                Episodes = result.Episodes,
+                HasUserLiked = result.HasUserLiked,
+                HasUserDisliked = result.HasUserDisliked
+            };
 
-                var result = await _partsService.PartDetails(id, true, userID);
-
-                var viewModel = new PartDetailsVM()
-                {
-                    Part = result.Part,
-                    Parts = result.Parts,
-                    Episodes = result.Episodes,
-                    HasUserLiked = result.HasUserLiked,
-                    HasUserDisliked = result.HasUserDisliked
-                };
-
-                return View(viewModel);
-            }
-            else
-            {
-                var result = await _partsService.PartDetails(id, false, null);
-
-                var viewModel = new PartDetailsVM()
-                {
-                    Part = result.Part,
-                    Parts = result.Parts,
-                    Episodes = result.Episodes,
-                    HasUserLiked = result.HasUserLiked,
-                    HasUserDisliked = result.HasUserDisliked
-                };
-
-                return View(viewModel);
-            }
+            return View(viewModel);
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> LikePart(int partId)
         {
             var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -178,10 +160,10 @@ namespace PresentationLayer.Controllers
                 HasUserDisliked = result.HasUserDisliked
             };
 
-            return View(viewModel);
+            return View("Details", viewModel);
         }
 
-        [AllowAnonymous]
+        [Authorize(Roles = "User")]
         public async Task<IActionResult> DislikePart(int partId)
         {
             var userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -197,7 +179,7 @@ namespace PresentationLayer.Controllers
                 HasUserDisliked = result.HasUserDisliked
             };
 
-            return View(viewModel);
+            return View("Details", viewModel);
         }
     }
 }
